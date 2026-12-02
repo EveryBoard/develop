@@ -1,22 +1,22 @@
 import {
   DemoCardWrapperComponent
-} from "./chunk-2RSCUHGG.js";
-import "./chunk-CPUBSOK2.js";
+} from "./chunk-T2LH66HD.js";
+import "./chunk-NCPZ6GDL.js";
 import {
   RulesConfigurationComponent,
   ViewConfigComponent
-} from "./chunk-WGYM2GGM.js";
+} from "./chunk-2L2BZ5U7.js";
 import {
   BaseWrapperComponent,
   GameWrapper,
   GameWrapperMessages
-} from "./chunk-73BZWJYG.js";
+} from "./chunk-DHAPHWBY.js";
 import {
   ConfigRoomService
-} from "./chunk-KTDICP2V.js";
+} from "./chunk-EY5BJFN5.js";
 import {
   GameService
-} from "./chunk-RJNPZRZS.js";
+} from "./chunk-XSBCVGIP.js";
 import {
   ChatComponent,
   EloComponent,
@@ -24,13 +24,13 @@ import {
   GameDuration,
   GameType,
   Status
-} from "./chunk-ZHPMFEJ3.js";
-import "./chunk-M2SMJ7DT.js";
-import "./chunk-OHTLX5CT.js";
+} from "./chunk-YOTXMVIE.js";
+import "./chunk-XYLAXGS7.js";
+import "./chunk-DLOQ4VOG.js";
 import {
   GameInfo,
   MessageDisplayer
-} from "./chunk-XBGDD2OO.js";
+} from "./chunk-RTZXWW77.js";
 import {
   FaIconComponent,
   faBackwardStep,
@@ -3954,4 +3954,4 @@ export {
   OnlineGameWrapperComponent,
   OnlineGameWrapperMessages
 };
-//# sourceMappingURL=online-game-wrapper.component-X5QBAN3D.js.map
+//# sourceMappingURL=online-game-wrapper.component-U25OUJP3.js.map

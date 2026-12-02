@@ -1,11 +1,11 @@
 import {
   ViewConfigComponent
-} from "./chunk-WGYM2GGM.js";
+} from "./chunk-2L2BZ5U7.js";
 import {
   GameWrapper,
   RulesConfigUtils
-} from "./chunk-73BZWJYG.js";
-import "./chunk-XBGDD2OO.js";
+} from "./chunk-DHAPHWBY.js";
+import "./chunk-RTZXWW77.js";
 import "./chunk-LBQNMOIH.js";
 import "./chunk-VNLMPUFV.js";
 import {
@@ -1137,4 +1137,4 @@ LocalGameWrapperComponent = LocalGameWrapperComponent_1 = __decorate([
 export {
   LocalGameWrapperComponent
 };
-//# sourceMappingURL=local-game-wrapper.component-EKUTMR2J.js.map
+//# sourceMappingURL=local-game-wrapper.component-CFHV4HM6.js.map

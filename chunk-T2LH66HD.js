@@ -1,9 +1,9 @@
 import {
   TutorialGameWrapperMessages
-} from "./chunk-CPUBSOK2.js";
+} from "./chunk-NCPZ6GDL.js";
 import {
   GameWrapper
-} from "./chunk-73BZWJYG.js";
+} from "./chunk-DHAPHWBY.js";
 import {
   MGPValidation,
   PlayerOrNone,
@@ -121,4 +121,4 @@ var DemoCardWrapperComponent = class _DemoCardWrapperComponent extends GameWrapp
 export {
   DemoCardWrapperComponent
 };
-//# sourceMappingURL=chunk-2RSCUHGG.js.map
+//# sourceMappingURL=chunk-T2LH66HD.js.map

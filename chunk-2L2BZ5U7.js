@@ -1,6 +1,6 @@
 import {
   BaseWrapperComponent
-} from "./chunk-73BZWJYG.js";
+} from "./chunk-DHAPHWBY.js";
 import {
   FaIconComponent,
   faCog
@@ -729,4 +729,4 @@ export {
   RulesConfigurationComponent,
   ViewConfigComponent
 };
-//# sourceMappingURL=chunk-WGYM2GGM.js.map
+//# sourceMappingURL=chunk-2L2BZ5U7.js.map

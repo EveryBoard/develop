@@ -1784,8 +1784,8 @@ var CheckersMove = class _CheckersMove extends Move {
     const lastLandingOfFirstMove = this.getEndingCoord();
     const startOfSecondMove = move.coords[0];
     Utils.assert(lastLandingOfFirstMove.equals(startOfSecondMove), "should not concatenate non-touching move");
-    const firstPart = [...this.coords];
-    const secondPart = [...move.coords].slice(1);
+    const firstPart = this.coords;
+    const secondPart = move.coords.slice(1);
     return _CheckersMove.fromCapture(firstPart.concat(secondPart));
   }
 };
@@ -7360,7 +7360,7 @@ var EpaminondasPhalanxSizeAndFilterMoveGenerator = class extends EpaminondasMove
     const moves = super.getListMoves(node, config);
     return this.orderMovesByPhalanxSizeAndFilter(moves, node.gameState);
   }
-  orderMovesByPhalanxSizeAndFilter(moves, state) {
+  orderMovesByPhalanxSizeAndFilter(moves, _state) {
     ArrayUtils.sortByDescending(moves, (move) => {
       return move.phalanxSize;
     });
@@ -19415,7 +19415,7 @@ function AbaloneComponent_For_6_Template(rf, ctx) {
     \u0275\u0275property("id", \u0275\u0275interpolate2("captured-space-", captured_r7.coord.x, "-", captured_r7.coord.y))("ngClass", ctx_r2.getSquareClassesAt(captured_r7.coord));
     \u0275\u0275attribute("points", ctx_r2.getHexaPoints());
     \u0275\u0275advance();
-    \u0275\u0275property("id", \u0275\u0275interpolate2("captured-piece-", captured_r7.coord.x, "-", captured_r7.coord.y))("ngClass", captured_r7.pieceClasses);
+    \u0275\u0275property("id", \u0275\u0275interpolate2("captured-piece-", captured_r7.coord.x, "-", captured_r7.coord.y))("ngClass", captured_r7.pieceClasses.toList());
     \u0275\u0275attribute("r", ctx_r2.SPACE_SIZE * 0.5);
   }
 }
@@ -19437,10 +19437,22 @@ function AbaloneComponent_For_8_Template(rf, ctx) {
   }
 }
 var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
-  moveds = [];
-  captureds = [];
-  directions = [];
-  selecteds = [];
+  moveds = signal(new Set2(), ...ngDevMode ? [{ debugName: "moveds" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  captureds = signal(new Set2(), ...ngDevMode ? [{ debugName: "captureds" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  directions = signal([], ...ngDevMode ? [{ debugName: "directions" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  selecteds = signal(new MGPUniqueList(), ...ngDevMode ? [{ debugName: "selecteds" }] : (
+    /* istanbul ignore next */
+    []
+  ));
   boardNeighboringCoords = new Set2(AbaloneRules.get().getInitialState().getCoordsAndContents().flatMap((coordAndContent) => coordAndContent.coord.getOrdinalNeighbors())).toList();
   constructor() {
     super("Abalone");
@@ -19492,12 +19504,12 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
     });
   }
   hideLastMove() {
-    this.moveds = [];
-    this.captureds = [];
+    this.moveds.set(new Set2());
+    this.captureds.set(new Set2());
   }
   cancelMoveAttempt() {
-    this.directions = [];
-    this.selecteds = [];
+    this.directions.set([]);
+    this.selecteds.set(new MGPUniqueList());
   }
   showLastMove(move) {
     return __async(this, null, function* () {
@@ -19511,42 +19523,48 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
   showPushingMove(move) {
     const previousState = this.getPreviousState();
     let moved = move.coord;
-    this.moveds = [moved];
+    const moveds = [moved];
     moved = moved.getNext(move.dir);
     while (previousState.coordIsOccupiedSquare(moved)) {
-      this.moveds.push(moved);
+      moveds.push(moved);
       moved = moved.getNext(move.dir);
     }
     if (previousState.isOnBoard(moved)) {
-      this.moveds.push(moved);
+      moveds.push(moved);
     } else {
       const fallenPieceCoord = moved.getPrevious(move.dir);
       const fallenPlayer = previousState.getPieceAt(fallenPieceCoord);
-      this.captureds = [{
-        coord: moved,
-        pieceClasses: [this.getPlayerClass(fallenPlayer.getPlayer())]
-      }];
+      const pieceClasses = new Set2([
+        this.getPlayerClass(fallenPlayer.getPlayer())
+      ]);
+      const captureds = [{ coord: moved, pieceClasses }];
+      this.captureds.set(new Set2(captureds));
     }
+    this.moveds.set(new Set2(moveds));
   }
   showSideStepMove(move) {
     let last = move.lastPiece.get();
     const alignment = move.coord.getDirectionToward(last).get();
     last = last.getNext(alignment);
     let processed = move.coord;
+    const moveds = [];
+    const captureds = [];
     while (processed.equals(last) === false) {
-      this.moveds.push(processed);
+      moveds.push(processed);
       const landing = processed.getNext(move.dir);
       if (this.state().isOnBoard(landing)) {
-        this.moveds.push(landing);
+        moveds.push(landing);
       } else {
         const previousPlayer = this.state().getPreviousPlayer();
-        this.captureds.push({
+        captureds.push({
           coord: landing,
-          pieceClasses: [this.getPlayerClass(previousPlayer)]
+          pieceClasses: new Set2([this.getPlayerClass(previousPlayer)])
         });
       }
       processed = processed.getNext(alignment);
     }
+    this.moveds.set(new Set2(moveds));
+    this.captureds.set(new Set2(captureds));
   }
   onPieceClick(coord) {
     return __async(this, null, function* () {
@@ -19561,9 +19579,9 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
       if (this.hexaBoard[y][x2].is(opponent)) {
         return this.tryChoosingDirection(coord);
       }
-      if (this.selecteds.length === 0) {
+      if (this.selecteds().size() === 0) {
         return this.firstClick(coord);
-      } else if (this.selecteds.length === 1) {
+      } else if (this.selecteds().size() === 1) {
         return this.secondClick(coord);
       } else {
         return this.thirdClick(coord);
@@ -19572,23 +19590,24 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
   }
   firstClick(coord) {
     return __async(this, null, function* () {
-      this.selecteds = [coord];
+      this.selecteds.set(new MGPUniqueList([coord]));
       this.showPossibleDirections();
       return MGPValidation.SUCCESS;
     });
   }
   showPossibleDirections() {
-    this.directions = [];
-    Utils.assert(this.selecteds.length > 0, "do not call showPossibleDirections if there is no selected piece");
+    this.directions.set([]);
+    Utils.assert(this.selecteds().size() > 0, "do not call showPossibleDirections if there is no selected piece");
     this.showDirection();
   }
   showDirection() {
     const state = this.state();
     const config = this.config();
+    const directions = [];
     for (const dir of HexaDirection.factory.all) {
       const startToEnd = this.getArrowPath(dir);
       let theoretical;
-      if (this.selecteds.length === 1) {
+      if (this.selecteds().size() === 1) {
         theoretical = AbaloneMove.ofSingleCoord(startToEnd.start, dir);
       } else {
         theoretical = AbaloneMove.ofDoubleCoord(startToEnd.start, startToEnd.end, dir);
@@ -19596,14 +19615,15 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
       const isLegal = this.rules.isLegal(theoretical, state, config);
       if (isLegal.isSuccess()) {
         const arrow = new Arrow(startToEnd.start, startToEnd.pointed, dir, (c) => this.hexaLayout.getCenterAt(c));
-        this.directions.push(arrow);
+        directions.push(arrow);
       }
     }
+    this.directions.set(directions);
   }
   getArrowPath(direction) {
-    let start = this.selecteds[0];
-    let end = this.selecteds[this.selecteds.length - 1];
-    if (this.selecteds.length > 1 && start.getDirectionToward(end).get().equals(direction.getOpposite())) {
+    let start = this.selecteds().get(0);
+    let end = this.selecteds().getFromEnd(0);
+    if (this.selecteds().size() > 1 && start.getDirectionToward(end).get().equals(direction.getOpposite())) {
       const tmp = start;
       start = end;
       end = tmp;
@@ -19611,7 +19631,7 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
     return { start, end, pointed: this.getPointed(start, end, direction) };
   }
   getPointed(start, end, direction) {
-    const isPush = this.selecteds.length === 1 || start.getDirectionToward(end).get().equals(direction);
+    const isPush = this.selecteds().size() === 1 || start.getDirectionToward(end).get().equals(direction);
     if (isPush) {
       const state = this.state();
       const currentPlayer = state.getCurrentPlayer();
@@ -19630,7 +19650,7 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
   secondClick(coord) {
     return __async(this, null, function* () {
       const maxGroup = this.config().maximumPushingGroupSize;
-      const firstPiece = this.selecteds[0];
+      const firstPiece = this.selecteds().get(0);
       if (coord.equals(firstPiece)) {
         return this.cancelMove();
       }
@@ -19642,37 +19662,38 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
         return this.cancelMove(AbaloneFailure.CANNOT_MOVE_MORE_THAN_N_PIECES(maxGroup));
       }
       const alignment = firstPiece.getDirectionToward(coord).get();
-      this.selecteds = [firstPiece];
+      const selecteds = [firstPiece];
       for (let i2 = 0; i2 < distance; i2++) {
         const testedCoord = firstPiece.getNext(alignment, i2 + 1);
         const player = this.state().getCurrentPlayer();
         if (this.hexaBoard[testedCoord.y][testedCoord.x].is(player) === false) {
           return this.firstClick(coord);
         }
-        this.selecteds.push(testedCoord);
+        selecteds.push(testedCoord);
       }
+      this.selecteds.set(new MGPUniqueList(selecteds));
       this.showPossibleDirections();
       return MGPValidation.SUCCESS;
     });
   }
   thirdClick(clicked) {
     return __async(this, null, function* () {
-      const firstPiece = this.selecteds[0];
+      const firstPiece = this.selecteds().get(0);
       if (clicked.equals(firstPiece)) {
         return this.deselectExtremity(true);
       }
-      const lastPiece = this.selecteds[this.selecteds.length - 1];
+      const lastPiece = this.selecteds().getFromEnd(0);
       if (clicked.equals(lastPiece)) {
         return this.deselectExtremity(false);
       }
-      if (this.selecteds.length > 2 && this.isClickedCoordSelected(clicked)) {
+      if (this.selecteds().size() > 2 && this.isClickedCoordSelected(clicked)) {
         return this.cancelMove();
       }
       return this.tryExtension(clicked, firstPiece, lastPiece);
     });
   }
   isClickedCoordSelected(clicked) {
-    return this.selecteds.length > 2 && this.selecteds.some((coord) => coord.equals(clicked));
+    return this.selecteds().size() > 2 && this.selecteds().contains(clicked);
   }
   tryExtension(clicked, firstPiece, lastPiece) {
     return __async(this, null, function* () {
@@ -19684,9 +19705,11 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
           const secondDistance = lastPiece.getLinearDistanceToward(clicked);
           const config = this.config();
           const maxSizeGroup = config.maximumPushingGroupSize;
+          const selecteds = this.selecteds().toList();
           if (Math.max(firstDistance, secondDistance) === maxSizeGroup - 1) {
-            this.selecteds.push(clicked);
-            ArrayUtils.sortByDescending(this.selecteds, AbaloneMove.sortCoord);
+            selecteds.push(clicked);
+            ArrayUtils.sortByDescending(selecteds, AbaloneMove.sortCoord);
+            this.selecteds.set(new MGPUniqueList(selecteds));
             this.showPossibleDirections();
             return MGPValidation.SUCCESS;
           } else {
@@ -19703,7 +19726,7 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
     return __async(this, null, function* () {
       const start = first ? 1 : 0;
       const end = first ? void 0 : -1;
-      this.selecteds = this.selecteds.slice(start, end);
+      this.selecteds.set(new MGPUniqueList(this.selecteds().toList().slice(start, end)));
       this.showPossibleDirections();
       return MGPValidation.SUCCESS;
     });
@@ -19715,12 +19738,12 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
   }
   doChooseDirection(dir) {
     return __async(this, null, function* () {
-      const firstPiece = this.selecteds[0];
-      if (this.selecteds.length === 1) {
+      const firstPiece = this.selecteds().get(0);
+      if (this.selecteds().size() === 1) {
         const move = AbaloneMove.ofSingleCoord(firstPiece, dir);
         return this.chooseMove(move);
       } else {
-        const lastPiece = this.selecteds[this.selecteds.length - 1];
+        const lastPiece = this.selecteds().getFromEnd(0);
         const move = AbaloneMove.ofDoubleCoord(firstPiece, lastPiece, dir);
         return this.chooseMove(move);
       }
@@ -19736,7 +19759,7 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
       if (this.state().getPieceAt(coord).isPlayer()) {
         return this.onLegalPieceClick(coord);
       }
-      if (this.selecteds.length === 0) {
+      if (this.selecteds().size() === 0) {
         return this.cancelMove(RulesFailure.MUST_CHOOSE_OWN_PIECE_NOT_EMPTY());
       } else {
         return this.tryChoosingDirection(coord);
@@ -19745,7 +19768,7 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
   }
   tryChoosingDirection(clicked) {
     return __async(this, null, function* () {
-      for (const direction of this.directions) {
+      for (const direction of this.directions()) {
         if (direction.landing.equals(clicked)) {
           return this.doChooseDirection(direction.dir);
         }
@@ -19755,7 +19778,7 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
   }
   getSquareClassesAt(coord) {
     const classes = [];
-    if (this.moveds.some((c) => c.equals(coord))) {
+    if (this.moveds().contains(coord)) {
       classes.push("moved-fill");
     }
     return classes;
@@ -19763,7 +19786,7 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
   getPieceClasses(coord) {
     const player = this.state().getPieceAt(coord).getPlayer();
     const classes = [this.getPlayerClass(player)];
-    if (this.selecteds.some((c) => c.equals(coord))) {
+    if (this.selecteds().contains(coord)) {
       classes.push("selected-stroke");
     }
     return classes;
@@ -19788,9 +19811,9 @@ var AbaloneComponent = class _AbaloneComponent extends HexagonalGameComponent {
       \u0275\u0275advance(2);
       \u0275\u0275repeater(ctx.state().getCoordsAndContents());
       \u0275\u0275advance(2);
-      \u0275\u0275repeater(ctx.captureds);
+      \u0275\u0275repeater(ctx.captureds());
       \u0275\u0275advance(2);
-      \u0275\u0275repeater(ctx.directions);
+      \u0275\u0275repeater(ctx.directions());
     }
   }, dependencies: [NgClass, HexArrowComponent], styles: ["\n.base[_ngcontent-%COMP%] {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n  fill: var(--spaces-fill);\n  stroke-linecap: butt;\n  stroke-linejoin: round;\n}\n.manual-stroke[_ngcontent-%COMP%] {\n  stroke-width: 0;\n}\n.base.manual-stroke[_ngcontent-%COMP%] {\n  fill: var(--base-stroke);\n}\n.base-no-stroke[_ngcontent-%COMP%] {\n  stroke: none;\n  stroke-width: 0;\n  fill: var(--base-stroke);\n}\n.base-no-fill[_ngcontent-%COMP%] {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n}\n.arrow[_ngcontent-%COMP%] {\n  stroke: var(--base-stroke);\n  stroke-width: 3;\n}\n.text[_ngcontent-%COMP%] {\n  fill: var(--base-stroke);\n}\n.white-background[_ngcontent-%COMP%] {\n  fill: white;\n}\n.background[_ngcontent-%COMP%] {\n  fill: var(--spaces-fill);\n}\n.transparent[_ngcontent-%COMP%] {\n  opacity: 0;\n}\n.background2[_ngcontent-%COMP%] {\n  fill: var(--alt-background-fill);\n}\n.background3[_ngcontent-%COMP%] {\n  fill: var(--alt-alt-background-fill);\n}\n.player0-fill[_ngcontent-%COMP%] {\n  fill: var(--player0);\n}\n.player0-alternate-fill[_ngcontent-%COMP%] {\n  fill: var(--player0-alternate);\n}\n.player0-stroke[_ngcontent-%COMP%] {\n  stroke: var(--player0);\n}\n.player1-fill[_ngcontent-%COMP%] {\n  fill: var(--player1);\n}\n.player1-alternate-fill[_ngcontent-%COMP%] {\n  fill: var(--player1-alternate);\n}\n.player1-stroke[_ngcontent-%COMP%] {\n  stroke: var(--player1);\n}\n.nonplayer-fill[_ngcontent-%COMP%] {\n  fill: var(--nonplayer);\n}\n.nonplayer-light-fill[_ngcontent-%COMP%] {\n  fill: var(--nonplayer-light);\n}\n.nonplayer-stroke[_ngcontent-%COMP%] {\n  stroke: var(--nonplayer);\n}\n.dashed-stroke[_ngcontent-%COMP%] {\n  stroke-dasharray: 2;\n}\n.pre-captured-fill[_ngcontent-%COMP%] {\n  fill: var(--pre-captured);\n}\n.captured-fill[_ngcontent-%COMP%] {\n  fill: var(--captured);\n}\n.captured-alternate-fill[_ngcontent-%COMP%] {\n  fill: var(--alt-captured);\n}\n.captured-stroke[_ngcontent-%COMP%] {\n  stroke: var(--captured);\n}\n.moved-fill[_ngcontent-%COMP%] {\n  fill: var(--moved);\n}\n.moved-stroke[_ngcontent-%COMP%] {\n  stroke: var(--moved);\n}\n.indicator[_ngcontent-%COMP%] {\n  fill: var(--indicator);\n  stroke: none;\n}\n.indicator-fill[_ngcontent-%COMP%] {\n  fill: var(--indicator);\n}\n.selectable-stroke[_ngcontent-%COMP%] {\n  stroke: var(--selectable);\n}\n.selectable[_ngcontent-%COMP%]    > .base-no-stroke[_ngcontent-%COMP%] {\n  fill: var(--selectable);\n}\n.last-move-stroke[_ngcontent-%COMP%] {\n  stroke: var(--last-move);\n}\n.last-move-stroke.manual-stroke[_ngcontent-%COMP%] {\n  fill: var(--last-move);\n}\n.last-move-fill[_ngcontent-%COMP%] {\n  fill: var(--last-move);\n}\n.victory-fill[_ngcontent-%COMP%] {\n  fill: var(--victory);\n}\n.victory-stroke[_ngcontent-%COMP%] {\n  stroke: var(--victory);\n}\n.victory-stroke.manual-stroke[_ngcontent-%COMP%] {\n  fill: var(--victory);\n}\n.defeat-fill[_ngcontent-%COMP%] {\n  fill: var(--defeat);\n}\n.defeat-stroke[_ngcontent-%COMP%] {\n  stroke: var(--defeat);\n}\n.selected-fill[_ngcontent-%COMP%] {\n  fill: var(--selected);\n}\n.selected-stroke[_ngcontent-%COMP%] {\n  stroke: var(--selected);\n}\n.clickable-stroke[_ngcontent-%COMP%] {\n  stroke: var(--clickable);\n}\n.clickable-stroke-hover[_ngcontent-%COMP%]:hover {\n  stroke: var(--clickable);\n}\n.capturable-stroke[_ngcontent-%COMP%] {\n  stroke-width: 2;\n  stroke: var(--capturable);\n}\n.capturable-fill[_ngcontent-%COMP%] {\n  fill: var(--capturable);\n}\n.capturable-stroke[_ngcontent-%COMP%]:hover {\n  stroke-width: 8;\n}\n.no-fill[_ngcontent-%COMP%] {\n  fill: none;\n}\n.no-stroke[_ngcontent-%COMP%] {\n  stroke: none;\n}\n.small-stroke[_ngcontent-%COMP%] {\n  stroke-width: 2;\n}\n.mid-small-stroke[_ngcontent-%COMP%] {\n  stroke-width: 3;\n}\n.mid-stroke[_ngcontent-%COMP%] {\n  stroke-width: 5;\n}\n.big-stroke[_ngcontent-%COMP%] {\n  stroke-width: 8;\n}\n.huge-stroke[_ngcontent-%COMP%] {\n  stroke-width: 12;\n}\n.semi-transparent[_ngcontent-%COMP%] {\n  opacity: 0.5;\n}\n.territory-opacity[_ngcontent-%COMP%] {\n  fill-opacity: 0.7;\n}\n.round[_ngcontent-%COMP%] {\n  stroke-linecap: round;\n}\n.text-giant[_ngcontent-%COMP%] {\n  fill: var(--base-stroke);\n  font: 3.7rem sans-serif;\n  stroke-width: 0.37rem;\n  dominant-baseline: central;\n}\n.text-big[_ngcontent-%COMP%] {\n  font: 50px sans-serif;\n}\n.backgrounded-text[_ngcontent-%COMP%] {\n  fill: var(--backgrounded-text-color);\n}\n.text-medium-plus[_ngcontent-%COMP%] {\n  font: 38px sans-serif;\n}\n.text-medium[_ngcontent-%COMP%] {\n  font: 35px sans-serif;\n}\n.text-small-plus[_ngcontent-%COMP%] {\n  font: 28px sans-serif;\n}\n.text-small[_ngcontent-%COMP%] {\n  font: 25px sans-serif;\n}\n.text-bold[_ngcontent-%COMP%] {\n  font-weight: bold;\n}\n.text-center[_ngcontent-%COMP%] {\n  text-anchor: middle;\n}\n.black-fill[_ngcontent-%COMP%] {\n  fill: black;\n}\n.darker[_ngcontent-%COMP%] {\n  filter: brightness(80%);\n}\n.lighter[_ngcontent-%COMP%] {\n  filter: brightness(110%);\n}\nsvg[_ngcontent-%COMP%] {\n  max-height: calc(100vh - 15rem);\n}\n.click-delegator[_ngcontent-%COMP%] {\n  pointer-events: none;\n}\n/*# sourceMappingURL=game-component.css.map */"], changeDetection: 0 });
 };
@@ -19809,7 +19832,7 @@ __decorate15([
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(AbaloneComponent, [{
     type: Component,
-    args: [{ changeDetection: ChangeDetectionStrategy.OnPush, selector: "app-abalone", imports: [NgClass, HexArrowComponent], template: '<svg xmlns="http://www.w3.org/2000/svg"\n     class="board"\n     [attr.viewBox]="viewBoxString()"\n     [attr.transform]="rotation"\n     preserveAspectRatio="xMidYMid meet">\n\n    @for (invisibleSpace of boardNeighboringCoords; track invisibleSpace.toString()) {\n        <polygon id="invisible-space-{{ invisibleSpace.x }}-{{ invisibleSpace.y }}"\n                 [attr.transform]="getHexaCenterTranslationAt(invisibleSpace)"\n                 (click)="onInvisibleSpaceClick(invisibleSpace)"\n                 class="transparent"\n                 [attr.points]="getHexaPoints()"\n                 stroke-linecap="round"/>\n    }\n\n    @for (coordAndContent of state().getCoordsAndContents(); track coordAndContent.coord.toString()) {\n        <g>\n            @if (isReachable(coordAndContent.content)) {\n                <g [attr.transform]="getHexaCenterTranslationAt(coordAndContent.coord)">\n                    <polygon id="space-{{ coordAndContent.coord.x }}-{{ coordAndContent.coord.y }}"\n                             (click)="onSpaceClick(coordAndContent.coord)"\n                             [ngClass]="getSquareClassesAt(coordAndContent.coord)"\n                             class="base"\n                             [attr.points]="getHexaPoints()"\n                             stroke-linecap="round"/>\n                    @if (coordAndContent.content.isPlayer()) {\n                        <circle id="piece-{{ coordAndContent.coord.x }}-{{ coordAndContent.coord.y }}"\n                                (click)="onPieceClick(coordAndContent.coord)"\n                                cx="0"\n                                cy="0"\n                                [attr.r]="SPACE_SIZE * 0.5"\n                                [ngClass]="getPieceClasses(coordAndContent.coord)"\n                                class="base"/>\n                    }\n                </g>\n            }\n        </g>\n    }\n\n    @for (captured of captureds; track captured.coord.toString()) {\n        <g [attr.transform]="getHexaCenterTranslationAt(captured.coord)">\n            <polygon id="captured-space-{{ captured.coord.x }}-{{ captured.coord.y }}"\n                     [ngClass]="getSquareClassesAt(captured.coord)"\n                     class="base captured-fill"\n                     [attr.points]="getHexaPoints()"\n                     stroke-linecap="round"/>\n            <circle id="captured-piece-{{ captured.coord.x }}-{{ captured.coord.y }}"\n                    cx="0"\n                    cy="0"\n                    [attr.r]="SPACE_SIZE * 0.5"\n                    [ngClass]="captured.pieceClasses"\n                    class="base semi-transparent"/>\n        </g>\n    }\n\n    @for (arrow of directions; track arrow.start.toString() + arrow.landing.toString()) {\n        <g id="arrow-{{ arrow.start.x }}-{{ arrow.start.y }}-to-{{ arrow.landing.x }}-{{ arrow.landing.y }}"\n           (click)="chooseDirection(arrow.dir)"\n           app-hex-arrow\n           [arrow]="arrow"/>\n    }\n\n</svg>\n', styles: ["/* src/app/components/game-components/game-component/game-component.scss */\n.base {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n  fill: var(--spaces-fill);\n  stroke-linecap: butt;\n  stroke-linejoin: round;\n}\n.manual-stroke {\n  stroke-width: 0;\n}\n.base.manual-stroke {\n  fill: var(--base-stroke);\n}\n.base-no-stroke {\n  stroke: none;\n  stroke-width: 0;\n  fill: var(--base-stroke);\n}\n.base-no-fill {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n}\n.arrow {\n  stroke: var(--base-stroke);\n  stroke-width: 3;\n}\n.text {\n  fill: var(--base-stroke);\n}\n.white-background {\n  fill: white;\n}\n.background {\n  fill: var(--spaces-fill);\n}\n.transparent {\n  opacity: 0;\n}\n.background2 {\n  fill: var(--alt-background-fill);\n}\n.background3 {\n  fill: var(--alt-alt-background-fill);\n}\n.player0-fill {\n  fill: var(--player0);\n}\n.player0-alternate-fill {\n  fill: var(--player0-alternate);\n}\n.player0-stroke {\n  stroke: var(--player0);\n}\n.player1-fill {\n  fill: var(--player1);\n}\n.player1-alternate-fill {\n  fill: var(--player1-alternate);\n}\n.player1-stroke {\n  stroke: var(--player1);\n}\n.nonplayer-fill {\n  fill: var(--nonplayer);\n}\n.nonplayer-light-fill {\n  fill: var(--nonplayer-light);\n}\n.nonplayer-stroke {\n  stroke: var(--nonplayer);\n}\n.dashed-stroke {\n  stroke-dasharray: 2;\n}\n.pre-captured-fill {\n  fill: var(--pre-captured);\n}\n.captured-fill {\n  fill: var(--captured);\n}\n.captured-alternate-fill {\n  fill: var(--alt-captured);\n}\n.captured-stroke {\n  stroke: var(--captured);\n}\n.moved-fill {\n  fill: var(--moved);\n}\n.moved-stroke {\n  stroke: var(--moved);\n}\n.indicator {\n  fill: var(--indicator);\n  stroke: none;\n}\n.indicator-fill {\n  fill: var(--indicator);\n}\n.selectable-stroke {\n  stroke: var(--selectable);\n}\n.selectable > .base-no-stroke {\n  fill: var(--selectable);\n}\n.last-move-stroke {\n  stroke: var(--last-move);\n}\n.last-move-stroke.manual-stroke {\n  fill: var(--last-move);\n}\n.last-move-fill {\n  fill: var(--last-move);\n}\n.victory-fill {\n  fill: var(--victory);\n}\n.victory-stroke {\n  stroke: var(--victory);\n}\n.victory-stroke.manual-stroke {\n  fill: var(--victory);\n}\n.defeat-fill {\n  fill: var(--defeat);\n}\n.defeat-stroke {\n  stroke: var(--defeat);\n}\n.selected-fill {\n  fill: var(--selected);\n}\n.selected-stroke {\n  stroke: var(--selected);\n}\n.clickable-stroke {\n  stroke: var(--clickable);\n}\n.clickable-stroke-hover:hover {\n  stroke: var(--clickable);\n}\n.capturable-stroke {\n  stroke-width: 2;\n  stroke: var(--capturable);\n}\n.capturable-fill {\n  fill: var(--capturable);\n}\n.capturable-stroke:hover {\n  stroke-width: 8;\n}\n.no-fill {\n  fill: none;\n}\n.no-stroke {\n  stroke: none;\n}\n.small-stroke {\n  stroke-width: 2;\n}\n.mid-small-stroke {\n  stroke-width: 3;\n}\n.mid-stroke {\n  stroke-width: 5;\n}\n.big-stroke {\n  stroke-width: 8;\n}\n.huge-stroke {\n  stroke-width: 12;\n}\n.semi-transparent {\n  opacity: 0.5;\n}\n.territory-opacity {\n  fill-opacity: 0.7;\n}\n.round {\n  stroke-linecap: round;\n}\n.text-giant {\n  fill: var(--base-stroke);\n  font: 3.7rem sans-serif;\n  stroke-width: 0.37rem;\n  dominant-baseline: central;\n}\n.text-big {\n  font: 50px sans-serif;\n}\n.backgrounded-text {\n  fill: var(--backgrounded-text-color);\n}\n.text-medium-plus {\n  font: 38px sans-serif;\n}\n.text-medium {\n  font: 35px sans-serif;\n}\n.text-small-plus {\n  font: 28px sans-serif;\n}\n.text-small {\n  font: 25px sans-serif;\n}\n.text-bold {\n  font-weight: bold;\n}\n.text-center {\n  text-anchor: middle;\n}\n.black-fill {\n  fill: black;\n}\n.darker {\n  filter: brightness(80%);\n}\n.lighter {\n  filter: brightness(110%);\n}\nsvg {\n  max-height: calc(100vh - 15rem);\n}\n.click-delegator {\n  pointer-events: none;\n}\n/*# sourceMappingURL=game-component.css.map */\n"] }]
+    args: [{ changeDetection: ChangeDetectionStrategy.OnPush, selector: "app-abalone", imports: [NgClass, HexArrowComponent], template: '<svg xmlns="http://www.w3.org/2000/svg"\n     class="board"\n     [attr.viewBox]="viewBoxString()"\n     [attr.transform]="rotation"\n     preserveAspectRatio="xMidYMid meet">\n\n    @for (invisibleSpace of boardNeighboringCoords; track invisibleSpace.toString()) {\n        <polygon id="invisible-space-{{ invisibleSpace.x }}-{{ invisibleSpace.y }}"\n                 [attr.transform]="getHexaCenterTranslationAt(invisibleSpace)"\n                 (click)="onInvisibleSpaceClick(invisibleSpace)"\n                 class="transparent"\n                 [attr.points]="getHexaPoints()"\n                 stroke-linecap="round"/>\n    }\n\n    @for (coordAndContent of state().getCoordsAndContents(); track coordAndContent.coord.toString()) {\n        <g>\n            @if (isReachable(coordAndContent.content)) {\n                <g [attr.transform]="getHexaCenterTranslationAt(coordAndContent.coord)">\n                    <polygon id="space-{{ coordAndContent.coord.x }}-{{ coordAndContent.coord.y }}"\n                             (click)="onSpaceClick(coordAndContent.coord)"\n                             [ngClass]="getSquareClassesAt(coordAndContent.coord)"\n                             class="base"\n                             [attr.points]="getHexaPoints()"\n                             stroke-linecap="round"/>\n                    @if (coordAndContent.content.isPlayer()) {\n                        <circle id="piece-{{ coordAndContent.coord.x }}-{{ coordAndContent.coord.y }}"\n                                (click)="onPieceClick(coordAndContent.coord)"\n                                cx="0"\n                                cy="0"\n                                [attr.r]="SPACE_SIZE * 0.5"\n                                [ngClass]="getPieceClasses(coordAndContent.coord)"\n                                class="base"/>\n                    }\n                </g>\n            }\n        </g>\n    }\n\n    @for (captured of captureds(); track captured.coord.toString()) {\n        <g [attr.transform]="getHexaCenterTranslationAt(captured.coord)">\n            <polygon id="captured-space-{{ captured.coord.x }}-{{ captured.coord.y }}"\n                     [ngClass]="getSquareClassesAt(captured.coord)"\n                     class="base captured-fill"\n                     [attr.points]="getHexaPoints()"\n                     stroke-linecap="round"/>\n            <circle id="captured-piece-{{ captured.coord.x }}-{{ captured.coord.y }}"\n                    cx="0"\n                    cy="0"\n                    [attr.r]="SPACE_SIZE * 0.5"\n                    [ngClass]="captured.pieceClasses.toList()"\n                    class="base semi-transparent"/>\n        </g>\n    }\n\n    @for (arrow of directions(); track arrow.start.toString() + arrow.landing.toString()) {\n        <g id="arrow-{{ arrow.start.x }}-{{ arrow.start.y }}-to-{{ arrow.landing.x }}-{{ arrow.landing.y }}"\n           (click)="chooseDirection(arrow.dir)"\n           app-hex-arrow\n           [arrow]="arrow"/>\n    }\n\n</svg>\n', styles: ["/* src/app/components/game-components/game-component/game-component.scss */\n.base {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n  fill: var(--spaces-fill);\n  stroke-linecap: butt;\n  stroke-linejoin: round;\n}\n.manual-stroke {\n  stroke-width: 0;\n}\n.base.manual-stroke {\n  fill: var(--base-stroke);\n}\n.base-no-stroke {\n  stroke: none;\n  stroke-width: 0;\n  fill: var(--base-stroke);\n}\n.base-no-fill {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n}\n.arrow {\n  stroke: var(--base-stroke);\n  stroke-width: 3;\n}\n.text {\n  fill: var(--base-stroke);\n}\n.white-background {\n  fill: white;\n}\n.background {\n  fill: var(--spaces-fill);\n}\n.transparent {\n  opacity: 0;\n}\n.background2 {\n  fill: var(--alt-background-fill);\n}\n.background3 {\n  fill: var(--alt-alt-background-fill);\n}\n.player0-fill {\n  fill: var(--player0);\n}\n.player0-alternate-fill {\n  fill: var(--player0-alternate);\n}\n.player0-stroke {\n  stroke: var(--player0);\n}\n.player1-fill {\n  fill: var(--player1);\n}\n.player1-alternate-fill {\n  fill: var(--player1-alternate);\n}\n.player1-stroke {\n  stroke: var(--player1);\n}\n.nonplayer-fill {\n  fill: var(--nonplayer);\n}\n.nonplayer-light-fill {\n  fill: var(--nonplayer-light);\n}\n.nonplayer-stroke {\n  stroke: var(--nonplayer);\n}\n.dashed-stroke {\n  stroke-dasharray: 2;\n}\n.pre-captured-fill {\n  fill: var(--pre-captured);\n}\n.captured-fill {\n  fill: var(--captured);\n}\n.captured-alternate-fill {\n  fill: var(--alt-captured);\n}\n.captured-stroke {\n  stroke: var(--captured);\n}\n.moved-fill {\n  fill: var(--moved);\n}\n.moved-stroke {\n  stroke: var(--moved);\n}\n.indicator {\n  fill: var(--indicator);\n  stroke: none;\n}\n.indicator-fill {\n  fill: var(--indicator);\n}\n.selectable-stroke {\n  stroke: var(--selectable);\n}\n.selectable > .base-no-stroke {\n  fill: var(--selectable);\n}\n.last-move-stroke {\n  stroke: var(--last-move);\n}\n.last-move-stroke.manual-stroke {\n  fill: var(--last-move);\n}\n.last-move-fill {\n  fill: var(--last-move);\n}\n.victory-fill {\n  fill: var(--victory);\n}\n.victory-stroke {\n  stroke: var(--victory);\n}\n.victory-stroke.manual-stroke {\n  fill: var(--victory);\n}\n.defeat-fill {\n  fill: var(--defeat);\n}\n.defeat-stroke {\n  stroke: var(--defeat);\n}\n.selected-fill {\n  fill: var(--selected);\n}\n.selected-stroke {\n  stroke: var(--selected);\n}\n.clickable-stroke {\n  stroke: var(--clickable);\n}\n.clickable-stroke-hover:hover {\n  stroke: var(--clickable);\n}\n.capturable-stroke {\n  stroke-width: 2;\n  stroke: var(--capturable);\n}\n.capturable-fill {\n  fill: var(--capturable);\n}\n.capturable-stroke:hover {\n  stroke-width: 8;\n}\n.no-fill {\n  fill: none;\n}\n.no-stroke {\n  stroke: none;\n}\n.small-stroke {\n  stroke-width: 2;\n}\n.mid-small-stroke {\n  stroke-width: 3;\n}\n.mid-stroke {\n  stroke-width: 5;\n}\n.big-stroke {\n  stroke-width: 8;\n}\n.huge-stroke {\n  stroke-width: 12;\n}\n.semi-transparent {\n  opacity: 0.5;\n}\n.territory-opacity {\n  fill-opacity: 0.7;\n}\n.round {\n  stroke-linecap: round;\n}\n.text-giant {\n  fill: var(--base-stroke);\n  font: 3.7rem sans-serif;\n  stroke-width: 0.37rem;\n  dominant-baseline: central;\n}\n.text-big {\n  font: 50px sans-serif;\n}\n.backgrounded-text {\n  fill: var(--backgrounded-text-color);\n}\n.text-medium-plus {\n  font: 38px sans-serif;\n}\n.text-medium {\n  font: 35px sans-serif;\n}\n.text-small-plus {\n  font: 28px sans-serif;\n}\n.text-small {\n  font: 25px sans-serif;\n}\n.text-bold {\n  font-weight: bold;\n}\n.text-center {\n  text-anchor: middle;\n}\n.black-fill {\n  fill: black;\n}\n.darker {\n  filter: brightness(80%);\n}\n.lighter {\n  filter: brightness(110%);\n}\nsvg {\n  max-height: calc(100vh - 15rem);\n}\n.click-delegator {\n  pointer-events: none;\n}\n/*# sourceMappingURL=game-component.css.map */\n"] }]
   }], () => [], { onPieceClick: [], chooseDirection: [], onInvisibleSpaceClick: [], onSpaceClick: [] });
 })();
 (() => {
@@ -19867,9 +19890,9 @@ function ApagosComponent_For_3_Template(rf, ctx) {
     \u0275\u0275element(0, "circle", 1);
   }
   if (rf & 2) {
-    const x_r1 = ctx.$implicit;
+    const remainingPieceOneCenter_r1 = ctx.$implicit;
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275attribute("cx", ctx_r1.getRemainingPieceCx(x_r1))("cy", ctx_r1.PIECE_RADIUS)("r", ctx_r1.PIECE_RADIUS - 5);
+    \u0275\u0275attribute("cx", remainingPieceOneCenter_r1)("cy", ctx_r1.pieceRadius())("r", ctx_r1.pieceRadius() - 5);
   }
 }
 function ApagosComponent_For_5_Template(rf, ctx) {
@@ -19878,16 +19901,16 @@ function ApagosComponent_For_5_Template(rf, ctx) {
     \u0275\u0275element(0, "circle", 2);
   }
   if (rf & 2) {
-    const x_r3 = ctx.$implicit;
+    const remainingPieceZeroCenter_r3 = ctx.$implicit;
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275attribute("cx", ctx_r1.BOARD_WIDTH - ctx_r1.getRemainingPieceCx(x_r3))("cy", ctx_r1.BOARD_HEIGHT - ctx_r1.PIECE_RADIUS)("r", ctx_r1.PIECE_RADIUS - 5);
+    \u0275\u0275attribute("cx", remainingPieceZeroCenter_r3)("cy", ctx_r1.boardHeight() - ctx_r1.pieceRadius())("r", ctx_r1.pieceRadius() - 5);
   }
 }
 function ApagosComponent_For_8_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     const _r5 = \u0275\u0275getCurrentView();
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "polygon", 6);
+    \u0275\u0275elementStart(0, "polygon", 7);
     \u0275\u0275listener("click", function ApagosComponent_For_8_Conditional_1_Template_polygon_click_0_listener() {
       \u0275\u0275restoreView(_r5);
       const \u0275$index_13_r6 = \u0275\u0275nextContext().$index;
@@ -19897,19 +19920,21 @@ function ApagosComponent_For_8_Conditional_1_Template(rf, ctx) {
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const \u0275$index_13_r6 = \u0275\u0275nextContext().$index;
+    const ctx_r6 = \u0275\u0275nextContext();
+    const squareInfo_r8 = ctx_r6.$implicit;
+    const \u0275$index_13_r6 = ctx_r6.$index;
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275property("id", \u0275\u0275interpolate1("drop-arrow-zero-", \u0275$index_13_r6))("ngClass", ctx_r1.getArrowClasses(ctx_r1.PlayerOrNone.ZERO));
-    \u0275\u0275attribute("points", ctx_r1.ARROW_COORD)("transform", ctx_r1.getSVGTranslation(ctx_r1.SPACE_SIZE / 2, -ctx_r1.SPACE_SIZE / 2));
+    \u0275\u0275property("id", \u0275\u0275interpolate1("drop-arrow-zero-", \u0275$index_13_r6))("ngClass", squareInfo_r8.arrowClasses.get(ctx_r1.Player.ZERO));
+    \u0275\u0275attribute("points", ctx_r1.ARROW_COORD)("transform", ctx_r1.svgTransformPlayerZero);
   }
 }
 function ApagosComponent_For_8_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    const _r7 = \u0275\u0275getCurrentView();
+    const _r9 = \u0275\u0275getCurrentView();
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "polygon", 6);
+    \u0275\u0275elementStart(0, "polygon", 7);
     \u0275\u0275listener("click", function ApagosComponent_For_8_Conditional_2_Template_polygon_click_0_listener() {
-      \u0275\u0275restoreView(_r7);
+      \u0275\u0275restoreView(_r9);
       const \u0275$index_13_r6 = \u0275\u0275nextContext().$index;
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.onArrowClick(\u0275$index_13_r6, ctx_r1.PlayerOrNone.ONE));
@@ -19917,36 +19942,36 @@ function ApagosComponent_For_8_Conditional_2_Template(rf, ctx) {
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const \u0275$index_13_r6 = \u0275\u0275nextContext().$index;
+    const ctx_r6 = \u0275\u0275nextContext();
+    const squareInfo_r8 = ctx_r6.$implicit;
+    const \u0275$index_13_r6 = ctx_r6.$index;
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275property("id", \u0275\u0275interpolate1("drop-arrow-one-", \u0275$index_13_r6))("ngClass", ctx_r1.getArrowClasses(ctx_r1.PlayerOrNone.ONE));
-    \u0275\u0275attribute("points", ctx_r1.ARROW_COORD)("transform", ctx_r1.getSVGTranslation(0, -ctx_r1.SPACE_SIZE / 2));
+    \u0275\u0275property("id", \u0275\u0275interpolate1("drop-arrow-one-", \u0275$index_13_r6))("ngClass", squareInfo_r8.arrowClasses.get(ctx_r1.Player.ONE));
+    \u0275\u0275attribute("points", ctx_r1.ARROW_COORD)("transform", ctx_r1.svgTransformPlayerOne);
   }
 }
 function ApagosComponent_For_8_For_5_Template(rf, ctx) {
   if (rf & 1) {
-    const _r8 = \u0275\u0275getCurrentView();
+    const _r10 = \u0275\u0275getCurrentView();
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementContainerStart(0);
-    \u0275\u0275elementStart(1, "circle", 7);
-    \u0275\u0275listener("click", function ApagosComponent_For_8_For_5_Template_circle_click_1_listener() {
-      \u0275\u0275restoreView(_r8);
+    \u0275\u0275elementStart(0, "circle", 8);
+    \u0275\u0275listener("click", function ApagosComponent_For_8_For_5_Template_circle_click_0_listener() {
+      \u0275\u0275restoreView(_r10);
       const \u0275$index_13_r6 = \u0275\u0275nextContext().$index;
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.onSquareClick(\u0275$index_13_r6));
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementContainerEnd();
   }
   if (rf & 2) {
-    const i_r9 = ctx.$implicit;
-    const ctx_r9 = \u0275\u0275nextContext();
-    const square_r11 = ctx_r9.$implicit;
-    const \u0275$index_13_r6 = ctx_r9.$index;
+    const pieceInfo_r11 = ctx.$implicit;
+    const \u0275$index_24_r12 = ctx.$index;
+    const ctx_r6 = \u0275\u0275nextContext();
+    const squareInfo_r8 = ctx_r6.$implicit;
+    const \u0275$index_13_r6 = ctx_r6.$index;
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275advance();
-    \u0275\u0275property("id", \u0275\u0275interpolate3("square-", \u0275$index_13_r6, "-piece-", i_r9, "-out-of-", square_r11.count(ctx_r1.PlayerOrNone.NONE)))("ngClass", ctx_r1.getPieceClasses(\u0275$index_13_r6, i_r9, square_r11));
-    \u0275\u0275attribute("transform", ctx_r1.getCircleTransform(i_r9, square_r11));
+    \u0275\u0275property("id", \u0275\u0275interpolate3("square-", \u0275$index_13_r6, "-piece-", \u0275$index_24_r12, "-out-of-", squareInfo_r8.square.count(ctx_r1.PlayerOrNone.NONE)))("ngClass", pieceInfo_r11.classes);
+    \u0275\u0275attribute("transform", pieceInfo_r11.transform);
   }
 }
 function ApagosComponent_For_8_Template(rf, ctx) {
@@ -19963,39 +19988,114 @@ function ApagosComponent_For_8_Template(rf, ctx) {
       return \u0275\u0275resetView(ctx_r1.onSquareClick(\u0275$index_13_r6));
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(4, ApagosComponent_For_8_For_5_Template, 2, 6, ":svg:ng-container", null, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275repeaterCreate(4, ApagosComponent_For_8_For_5_Template, 1, 6, ":svg:circle", 6, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const square_r11 = ctx.$implicit;
+    const squareInfo_r8 = ctx.$implicit;
     const \u0275$index_13_r6 = ctx.$index;
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275attribute("transform", ctx_r1.getBlockTransform(\u0275$index_13_r6));
+    \u0275\u0275attribute("transform", squareInfo_r8.blockTransform);
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r1.canDisplayArrow(\u0275$index_13_r6, ctx_r1.PlayerOrNone.ZERO) ? 1 : -1);
+    \u0275\u0275conditional(squareInfo_r8.canDisplayArrow.get(ctx_r1.Player.ZERO) ? 1 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r1.canDisplayArrow(\u0275$index_13_r6, ctx_r1.PlayerOrNone.ONE) ? 2 : -1);
+    \u0275\u0275conditional(squareInfo_r8.canDisplayArrow.get(ctx_r1.Player.ONE) ? 2 : -1);
     \u0275\u0275advance();
-    \u0275\u0275property("id", \u0275\u0275interpolate1("square-", \u0275$index_13_r6))("ngClass", ctx_r1.getSquareClasses(\u0275$index_13_r6));
+    \u0275\u0275property("id", \u0275\u0275interpolate1("square-", \u0275$index_13_r6))("ngClass", squareInfo_r8.classes);
     \u0275\u0275attribute("width", ctx_r1.SPACE_SIZE)("height", ctx_r1.SPACE_SIZE);
     \u0275\u0275advance();
-    \u0275\u0275repeater(ctx_r1.ArrayUtils.range(square_r11.count(ctx_r1.PlayerOrNone.NONE)));
+    \u0275\u0275repeater(squareInfo_r8.pieceInfos);
   }
 }
 var ApagosComponent = class _ApagosComponent extends GameComponent {
-  board;
-  remainingZero;
-  remainingOne;
+  svgTransformPlayerZero = this.getSVGTranslation(this.SPACE_SIZE / 2, -this.SPACE_SIZE / 2);
+  svgTransformPlayerOne = this.getSVGTranslation(0, -this.SPACE_SIZE / 2);
+  board = computed(() => this.state().board, ...ngDevMode ? [{ debugName: "board" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  width = computed(() => this.board().length, ...ngDevMode ? [{ debugName: "width" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  remaining = computed(() => {
+    return this.state().remaining;
+  }, ...ngDevMode ? [{ debugName: "remaining" }] : (
+    /* istanbul ignore next */
+    []
+  ));
   ARROW_COORD = _ApagosComponent.getArrowCoord();
-  PIECE_RADIUS;
-  PIECE_DELTA = 0;
-  BOARD_WIDTH;
-  BOARD_HEIGHT;
-  lastMoveSquares;
-  lastMoveDrop = MGPOptional.empty();
-  selectedPiece = MGPOptional.empty();
-  leftPiece = MGPOptional.empty();
-  displayableArrow = [];
+  pieceRadius = computed(() => {
+    const nPieces = this.state().getMaxPiecesPerPlayer();
+    return (this.width() - 1) * this.SPACE_SIZE / (nPieces + 1);
+  }, ...ngDevMode ? [{ debugName: "pieceRadius" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  boardWidth = computed(() => this.width() * this.SPACE_SIZE, ...ngDevMode ? [{ debugName: "boardWidth" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  boardHeight = computed(() => (this.width() + 0.5) * this.SPACE_SIZE, ...ngDevMode ? [{ debugName: "boardHeight" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  lastMoveSquares = signal([], ...ngDevMode ? [{ debugName: "lastMoveSquares" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  lastMoveDrop = signal(MGPOptional.empty(), ...ngDevMode ? [{ debugName: "lastMoveDrop" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  selectedPiece = signal(MGPOptional.empty(), ...ngDevMode ? [{ debugName: "selectedPiece" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  leftPiece = signal(MGPOptional.empty(), ...ngDevMode ? [{ debugName: "leftPiece" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  displayableArrow = signal([], ...ngDevMode ? [{ debugName: "displayableArrow" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  viewInfos = computed(() => {
+    return this.board().map((square, index) => {
+      return {
+        square,
+        blockTransform: this.getBlockTransform(index),
+        canDisplayArrow: PlayerMap.ofValues(this.canDisplayArrow(index, Player.ZERO), this.canDisplayArrow(index, Player.ONE)),
+        arrowClasses: PlayerMap.ofValues(this.getArrowClasses(Player.ZERO), this.getArrowClasses(Player.ONE)),
+        pieceInfos: ArrayUtils.range(square.count(PlayerOrNone.NONE)).map((i2) => {
+          return {
+            transform: this.getCircleTransform(i2, square),
+            classes: this.getPieceClasses(index, i2, square)
+          };
+        }),
+        classes: this.getSquareClasses(index)
+      };
+    });
+  }, ...ngDevMode ? [{ debugName: "viewInfos" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  remainingPieceZeroCenters = computed(() => {
+    return ArrayUtils.range(this.remaining().get(Player.ZERO)).map((x2) => {
+      return this.boardWidth() - this.getRemainingPieceCx(x2);
+    });
+  }, ...ngDevMode ? [{ debugName: "remainingPieceZeroCenters" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  remainingPieceOneCenters = computed(() => {
+    return ArrayUtils.range(this.remaining().get(Player.ONE)).map((x2) => {
+      return this.getRemainingPieceCx(x2);
+    });
+  }, ...ngDevMode ? [{ debugName: "remainingPieceOneCenters" }] : (
+    /* istanbul ignore next */
+    []
+  ));
   static getArrowCoord() {
     const upLeft = 12.5 + ",0";
     const upRight = 37.5 + ",0";
@@ -20033,31 +20133,21 @@ var ApagosComponent = class _ApagosComponent extends GameComponent {
     this.hasAsymmetricBoard = true;
   }
   computeViewBox() {
-    return new ViewBox(0, 0, this.BOARD_WIDTH, this.BOARD_HEIGHT).expandAll(this.STROKE_WIDTH / 2);
+    return new ViewBox(0, 0, this.boardWidth(), this.boardHeight()).expandAll(this.STROKE_WIDTH / 2);
   }
   cancelMoveAttempt() {
-    this.selectedPiece = MGPOptional.empty();
+    this.selectedPiece.set(MGPOptional.empty());
     this.showPossibleDrops();
   }
   updateBoard(_triggerAnimation) {
     return __async(this, null, function* () {
-      const state = this.state();
-      this.board = state.board;
-      const width = this.board.length;
-      this.BOARD_WIDTH = width * this.SPACE_SIZE;
-      this.BOARD_HEIGHT = (width + 0.5) * this.SPACE_SIZE;
-      const nPieces = state.getMaxPiecesPerPlayer();
-      this.PIECE_RADIUS = (width - 1) * this.SPACE_SIZE / (nPieces + 1);
-      this.PIECE_DELTA = this.PIECE_RADIUS;
-      this.remainingZero = state.remaining.get(Player.ZERO);
-      this.remainingOne = state.remaining.get(Player.ONE);
       this.showPossibleDrops();
     });
   }
   hideLastMove() {
-    this.lastMoveSquares = [];
-    this.lastMoveDrop = MGPOptional.empty();
-    this.leftPiece = MGPOptional.empty();
+    this.lastMoveSquares.set([]);
+    this.lastMoveDrop.set(MGPOptional.empty());
+    this.leftPiece.set(MGPOptional.empty());
   }
   showLastMove(move) {
     return __async(this, null, function* () {
@@ -20072,17 +20162,18 @@ var ApagosComponent = class _ApagosComponent extends GameComponent {
     const width = this.config().width;
     const piece = lastMove.piece.get();
     let higherIndex = lastMove.landing;
-    this.lastMoveSquares = [higherIndex];
+    const lastMoveSquares = [higherIndex];
     if (lastMove.landing !== width - 1) {
       higherIndex += 1;
-      this.lastMoveSquares.push(higherIndex);
+      lastMoveSquares.push(higherIndex);
     }
-    const climbingSquare = this.board[higherIndex];
+    this.lastMoveSquares.set(lastMoveSquares);
+    const climbingSquare = this.board()[higherIndex];
     const landingIndex = this.getLowestPlayerPiece(climbingSquare, piece);
-    this.lastMoveDrop = MGPOptional.of({
+    this.lastMoveDrop.set(MGPOptional.of({
       square: higherIndex,
       piece: landingIndex
-    });
+    }));
   }
   getLowestPlayerPiece(square, player) {
     const nbPiecePlayer = square.count(player);
@@ -20099,31 +20190,32 @@ var ApagosComponent = class _ApagosComponent extends GameComponent {
     const leftSquare = lastMove.starting.get();
     const previousSquare = previousState.board[leftSquare];
     const leftPieceIndex = this.getLowestPlayerPiece(previousSquare, previousPlayer);
-    this.leftPiece = MGPOptional.of({
+    this.leftPiece.set(MGPOptional.of({
       square: leftSquare,
       piece: leftPieceIndex
-    });
+    }));
     const landingCoord = lastMove.landing;
-    const landedSquare = this.board[landingCoord];
+    const landedSquare = this.board()[landingCoord];
     const landedPieceIndex = this.getLowestPlayerPiece(landedSquare, previousPlayer);
-    this.lastMoveDrop = MGPOptional.of({
+    this.lastMoveDrop.set(MGPOptional.of({
       square: landingCoord,
       piece: landedPieceIndex
-    });
+    }));
   }
   showPossibleDrops() {
-    this.displayableArrow = [];
+    const displayableArrow = [];
     const state = this.state();
     for (let x2 = 0; x2 < state.board.length; x2++) {
       if (state.board[x2].isFull() === false) {
         if (state.remaining.get(Player.ZERO) > 0) {
-          this.displayableArrow.push({ x: x2, player: Player.ZERO });
+          displayableArrow.push({ x: x2, player: Player.ZERO });
         }
         if (state.remaining.get(Player.ONE) > 0) {
-          this.displayableArrow.push({ x: x2, player: Player.ONE });
+          displayableArrow.push({ x: x2, player: Player.ONE });
         }
       }
     }
+    this.displayableArrow.set(displayableArrow);
   }
   getCircleTransform(i2, square) {
     const x2 = this.SPACE_SIZE / 2;
@@ -20139,30 +20231,30 @@ var ApagosComponent = class _ApagosComponent extends GameComponent {
     return this.getSVGTranslation(x2 + deltaX, y + deltaY);
   }
   canDisplayArrow(x2, player) {
-    return this.displayableArrow.some((a3) => a3.x === x2 && a3.player.equals(player));
+    return this.displayableArrow().some((a3) => a3.x === x2 && a3.player.equals(player));
   }
   getArrowClasses(player) {
     const classes = [this.getPlayerClass(player)];
     return classes;
   }
   getBlockTransform(x2) {
-    const yOffset = (this.board.length - 1 - x2) * this.SPACE_SIZE + 0.5 * this.SPACE_SIZE;
+    const yOffset = (this.width() - 1 - x2) * this.SPACE_SIZE + 0.5 * this.SPACE_SIZE;
     const xOffset = x2 * this.SPACE_SIZE;
     return this.getSVGTranslation(xOffset, yOffset);
   }
   getSquareClasses(x2) {
     const classes = ["base"];
-    if (this.selectedPiece.isPresent() && this.selectedPiece.get().square === x2) {
+    if (this.selectedPiece().isPresent() && this.selectedPiece().get().square === x2) {
       classes.push("selected-stroke");
-    } else if (this.lastMoveSquares.includes(x2)) {
+    } else if (this.lastMoveSquares().includes(x2)) {
       classes.push("last-move-stroke");
     }
     return classes;
   }
   onArrowClick(x2, player) {
     return __async(this, null, function* () {
-      if (this.selectedPiece.isPresent()) {
-        const square = this.selectedPiece.get().square;
+      if (this.selectedPiece().isPresent()) {
+        const square = this.selectedPiece().get().square;
         const move = ApagosMove.transfer(square, x2).get();
         return this.chooseMove(move);
       } else {
@@ -20176,12 +20268,12 @@ var ApagosComponent = class _ApagosComponent extends GameComponent {
     const classes = [];
     let zero3 = square.count(Player.ZERO);
     let one3 = square.count(Player.ONE);
-    if (this.selectedPiece.equalsValue(pieceLocation)) {
+    if (this.selectedPiece().equalsValue(pieceLocation)) {
       classes.push("selected-stroke");
-    } else if (this.lastMoveDrop.equalsValue(pieceLocation)) {
+    } else if (this.lastMoveDrop().equalsValue(pieceLocation)) {
       classes.push("last-move-stroke");
-    } else if (this.leftPiece.isPresent() && this.leftPiece.get().square === x2) {
-      if (this.leftPiece.get().piece === i2) {
+    } else if (this.leftPiece().isPresent() && this.leftPiece().get().square === x2) {
+      if (this.leftPiece().get().piece === i2) {
         classes.push("captured-stroke");
         return classes;
       } else {
@@ -20210,19 +20302,19 @@ var ApagosComponent = class _ApagosComponent extends GameComponent {
   }
   onSquareClick(x2) {
     return __async(this, null, function* () {
-      if (this.selectedPiece.isPresent() && this.selectedPiece.get().square === x2) {
+      if (this.selectedPiece().isPresent() && this.selectedPiece().get().square === x2) {
         return this.cancelMove();
       }
       const currentPlayer = this.state().getCurrentPlayer();
-      const square = this.board[x2];
+      const square = this.board()[x2];
       const nbPiecePresent = square.count(currentPlayer);
       if (nbPiecePresent <= 0) {
         return this.cancelMove(ApagosFailure.NO_PIECE_OF_YOU_IN_CHOSEN_SQUARE());
       }
-      this.selectedPiece = MGPOptional.of({
+      this.selectedPiece.set(MGPOptional.of({
         square: x2,
         piece: this.getLowestPlayerPiece(square, currentPlayer)
-      });
+      }));
       if (this.showAndGetPossibleTranfers().length === 0) {
         return this.cancelMove(ApagosFailure.NO_POSSIBLE_TRANSFER_REMAINS());
       }
@@ -20230,32 +20322,33 @@ var ApagosComponent = class _ApagosComponent extends GameComponent {
     });
   }
   showAndGetPossibleTranfers() {
-    this.displayableArrow = [];
-    let landingX = this.selectedPiece.get().square - 1;
+    const displayableArrow = [];
+    let landingX = this.selectedPiece().get().square - 1;
     const currentPlayer = this.state().getCurrentPlayer();
     while (0 <= landingX) {
-      if (this.board[landingX].isFull() === false) {
-        this.displayableArrow.push({
+      if (this.board()[landingX].isFull() === false) {
+        displayableArrow.push({
           x: landingX,
           player: currentPlayer
         });
       }
       landingX--;
     }
-    return this.displayableArrow;
+    this.displayableArrow.set(displayableArrow);
+    return this.displayableArrow();
   }
   getRemainingPieceCx(x2) {
-    return (1 + x2) * this.PIECE_DELTA;
+    return (1 + x2) * this.pieceRadius();
   }
   static \u0275fac = function ApagosComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _ApagosComponent)();
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ApagosComponent, selectors: [["app-apagos"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 9, vars: 2, consts: [["xmlns", "http://www.w3.org/2000/svg", "preserveAspectRatio", "xMidYMid meet", 1, "board"], [1, "base", "mid-stroke", "player1-fill"], [1, "base", "mid-stroke", "player0-fill"], ["id", "board"], [1, "base", "mid-stroke", 3, "id", "ngClass"], ["x", "0", "y", "0", 1, "base", "mid-stroke", 3, "click", "id", "ngClass"], [1, "base", "mid-stroke", 3, "click", "id", "ngClass"], ["r", "10", 1, "base", "mid-stroke", 3, "click", "id", "ngClass"]], template: function ApagosComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ApagosComponent, selectors: [["app-apagos"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 9, vars: 2, consts: [["xmlns", "http://www.w3.org/2000/svg", "preserveAspectRatio", "xMidYMid meet", 1, "board"], [1, "base", "mid-stroke", "player1-fill"], [1, "base", "mid-stroke", "player0-fill"], ["id", "board"], [1, "base", "mid-stroke", 3, "id", "ngClass"], ["x", "0", "y", "0", 1, "base", "mid-stroke", 3, "click", "id", "ngClass"], ["r", "10", 1, "base", "mid-stroke", 3, "id", "ngClass"], [1, "base", "mid-stroke", 3, "click", "id", "ngClass"], ["r", "10", 1, "base", "mid-stroke", 3, "click", "id", "ngClass"]], template: function ApagosComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275namespaceSVG();
       \u0275\u0275elementStart(0, "svg", 0)(1, "g");
-      \u0275\u0275repeaterCreate(2, ApagosComponent_For_3_Template, 1, 3, ":svg:circle", 1, \u0275\u0275repeaterTrackByIdentity);
-      \u0275\u0275repeaterCreate(4, ApagosComponent_For_5_Template, 1, 3, ":svg:circle", 2, \u0275\u0275repeaterTrackByIdentity);
+      \u0275\u0275repeaterCreate(2, ApagosComponent_For_3_Template, 1, 3, ":svg:circle", 1, \u0275\u0275repeaterTrackByIndex);
+      \u0275\u0275repeaterCreate(4, ApagosComponent_For_5_Template, 1, 3, ":svg:circle", 2, \u0275\u0275repeaterTrackByIndex);
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(6, "g", 3);
       \u0275\u0275repeaterCreate(7, ApagosComponent_For_8_Template, 6, 8, ":svg:g", null, \u0275\u0275repeaterTrackByIndex);
@@ -20264,13 +20357,13 @@ var ApagosComponent = class _ApagosComponent extends GameComponent {
     if (rf & 2) {
       \u0275\u0275attribute("viewBox", ctx.viewBoxString());
       \u0275\u0275advance();
-      \u0275\u0275attribute("transform", "rotate(" + ctx.getPointOfView().getValue() * 180 + " " + ctx.BOARD_WIDTH / 2 + " " + ctx.BOARD_HEIGHT / 2 + ")");
+      \u0275\u0275attribute("transform", "rotate(" + ctx.getPointOfView().getValue() * 180 + " " + ctx.boardWidth() / 2 + " " + ctx.boardHeight() / 2 + ")");
       \u0275\u0275advance();
-      \u0275\u0275repeater(ctx.ArrayUtils.range(ctx.remainingOne));
+      \u0275\u0275repeater(ctx.remainingPieceOneCenters());
       \u0275\u0275advance(2);
-      \u0275\u0275repeater(ctx.ArrayUtils.range(ctx.remainingZero));
+      \u0275\u0275repeater(ctx.remainingPieceZeroCenters());
       \u0275\u0275advance(3);
-      \u0275\u0275repeater(ctx.board);
+      \u0275\u0275repeater(ctx.viewInfos());
     }
   }, dependencies: [NgClass], styles: ["\n.base[_ngcontent-%COMP%] {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n  fill: var(--spaces-fill);\n  stroke-linecap: butt;\n  stroke-linejoin: round;\n}\n.manual-stroke[_ngcontent-%COMP%] {\n  stroke-width: 0;\n}\n.base.manual-stroke[_ngcontent-%COMP%] {\n  fill: var(--base-stroke);\n}\n.base-no-stroke[_ngcontent-%COMP%] {\n  stroke: none;\n  stroke-width: 0;\n  fill: var(--base-stroke);\n}\n.base-no-fill[_ngcontent-%COMP%] {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n}\n.arrow[_ngcontent-%COMP%] {\n  stroke: var(--base-stroke);\n  stroke-width: 3;\n}\n.text[_ngcontent-%COMP%] {\n  fill: var(--base-stroke);\n}\n.white-background[_ngcontent-%COMP%] {\n  fill: white;\n}\n.background[_ngcontent-%COMP%] {\n  fill: var(--spaces-fill);\n}\n.transparent[_ngcontent-%COMP%] {\n  opacity: 0;\n}\n.background2[_ngcontent-%COMP%] {\n  fill: var(--alt-background-fill);\n}\n.background3[_ngcontent-%COMP%] {\n  fill: var(--alt-alt-background-fill);\n}\n.player0-fill[_ngcontent-%COMP%] {\n  fill: var(--player0);\n}\n.player0-alternate-fill[_ngcontent-%COMP%] {\n  fill: var(--player0-alternate);\n}\n.player0-stroke[_ngcontent-%COMP%] {\n  stroke: var(--player0);\n}\n.player1-fill[_ngcontent-%COMP%] {\n  fill: var(--player1);\n}\n.player1-alternate-fill[_ngcontent-%COMP%] {\n  fill: var(--player1-alternate);\n}\n.player1-stroke[_ngcontent-%COMP%] {\n  stroke: var(--player1);\n}\n.nonplayer-fill[_ngcontent-%COMP%] {\n  fill: var(--nonplayer);\n}\n.nonplayer-light-fill[_ngcontent-%COMP%] {\n  fill: var(--nonplayer-light);\n}\n.nonplayer-stroke[_ngcontent-%COMP%] {\n  stroke: var(--nonplayer);\n}\n.dashed-stroke[_ngcontent-%COMP%] {\n  stroke-dasharray: 2;\n}\n.pre-captured-fill[_ngcontent-%COMP%] {\n  fill: var(--pre-captured);\n}\n.captured-fill[_ngcontent-%COMP%] {\n  fill: var(--captured);\n}\n.captured-alternate-fill[_ngcontent-%COMP%] {\n  fill: var(--alt-captured);\n}\n.captured-stroke[_ngcontent-%COMP%] {\n  stroke: var(--captured);\n}\n.moved-fill[_ngcontent-%COMP%] {\n  fill: var(--moved);\n}\n.moved-stroke[_ngcontent-%COMP%] {\n  stroke: var(--moved);\n}\n.indicator[_ngcontent-%COMP%] {\n  fill: var(--indicator);\n  stroke: none;\n}\n.indicator-fill[_ngcontent-%COMP%] {\n  fill: var(--indicator);\n}\n.selectable-stroke[_ngcontent-%COMP%] {\n  stroke: var(--selectable);\n}\n.selectable[_ngcontent-%COMP%]    > .base-no-stroke[_ngcontent-%COMP%] {\n  fill: var(--selectable);\n}\n.last-move-stroke[_ngcontent-%COMP%] {\n  stroke: var(--last-move);\n}\n.last-move-stroke.manual-stroke[_ngcontent-%COMP%] {\n  fill: var(--last-move);\n}\n.last-move-fill[_ngcontent-%COMP%] {\n  fill: var(--last-move);\n}\n.victory-fill[_ngcontent-%COMP%] {\n  fill: var(--victory);\n}\n.victory-stroke[_ngcontent-%COMP%] {\n  stroke: var(--victory);\n}\n.victory-stroke.manual-stroke[_ngcontent-%COMP%] {\n  fill: var(--victory);\n}\n.defeat-fill[_ngcontent-%COMP%] {\n  fill: var(--defeat);\n}\n.defeat-stroke[_ngcontent-%COMP%] {\n  stroke: var(--defeat);\n}\n.selected-fill[_ngcontent-%COMP%] {\n  fill: var(--selected);\n}\n.selected-stroke[_ngcontent-%COMP%] {\n  stroke: var(--selected);\n}\n.clickable-stroke[_ngcontent-%COMP%] {\n  stroke: var(--clickable);\n}\n.clickable-stroke-hover[_ngcontent-%COMP%]:hover {\n  stroke: var(--clickable);\n}\n.capturable-stroke[_ngcontent-%COMP%] {\n  stroke-width: 2;\n  stroke: var(--capturable);\n}\n.capturable-fill[_ngcontent-%COMP%] {\n  fill: var(--capturable);\n}\n.capturable-stroke[_ngcontent-%COMP%]:hover {\n  stroke-width: 8;\n}\n.no-fill[_ngcontent-%COMP%] {\n  fill: none;\n}\n.no-stroke[_ngcontent-%COMP%] {\n  stroke: none;\n}\n.small-stroke[_ngcontent-%COMP%] {\n  stroke-width: 2;\n}\n.mid-small-stroke[_ngcontent-%COMP%] {\n  stroke-width: 3;\n}\n.mid-stroke[_ngcontent-%COMP%] {\n  stroke-width: 5;\n}\n.big-stroke[_ngcontent-%COMP%] {\n  stroke-width: 8;\n}\n.huge-stroke[_ngcontent-%COMP%] {\n  stroke-width: 12;\n}\n.semi-transparent[_ngcontent-%COMP%] {\n  opacity: 0.5;\n}\n.territory-opacity[_ngcontent-%COMP%] {\n  fill-opacity: 0.7;\n}\n.round[_ngcontent-%COMP%] {\n  stroke-linecap: round;\n}\n.text-giant[_ngcontent-%COMP%] {\n  fill: var(--base-stroke);\n  font: 3.7rem sans-serif;\n  stroke-width: 0.37rem;\n  dominant-baseline: central;\n}\n.text-big[_ngcontent-%COMP%] {\n  font: 50px sans-serif;\n}\n.backgrounded-text[_ngcontent-%COMP%] {\n  fill: var(--backgrounded-text-color);\n}\n.text-medium-plus[_ngcontent-%COMP%] {\n  font: 38px sans-serif;\n}\n.text-medium[_ngcontent-%COMP%] {\n  font: 35px sans-serif;\n}\n.text-small-plus[_ngcontent-%COMP%] {\n  font: 28px sans-serif;\n}\n.text-small[_ngcontent-%COMP%] {\n  font: 25px sans-serif;\n}\n.text-bold[_ngcontent-%COMP%] {\n  font-weight: bold;\n}\n.text-center[_ngcontent-%COMP%] {\n  text-anchor: middle;\n}\n.black-fill[_ngcontent-%COMP%] {\n  fill: black;\n}\n.darker[_ngcontent-%COMP%] {\n  filter: brightness(80%);\n}\n.lighter[_ngcontent-%COMP%] {\n  filter: brightness(110%);\n}\nsvg[_ngcontent-%COMP%] {\n  max-height: calc(100vh - 15rem);\n}\n.click-delegator[_ngcontent-%COMP%] {\n  pointer-events: none;\n}\n/*# sourceMappingURL=game-component.css.map */"], changeDetection: 0 });
 };
@@ -20287,39 +20380,39 @@ __decorate16([
      class="board"
      [attr.viewBox]="viewBoxString()"
      preserveAspectRatio="xMidYMid meet">
-    <g [attr.transform]="'rotate(' + getPointOfView().getValue() * 180 + ' ' + (BOARD_WIDTH / 2) + ' ' + (BOARD_HEIGHT / 2) + ')'">
-        @for (x of ArrayUtils.range(remainingOne); track x) {
-            <circle [attr.cx]="getRemainingPieceCx(x)"
-                    [attr.cy]="PIECE_RADIUS"
-                    [attr.r]="PIECE_RADIUS - 5"
+    <g [attr.transform]="'rotate(' + getPointOfView().getValue() * 180 + ' ' + (boardWidth() / 2) + ' ' + (boardHeight() / 2) + ')'">
+        @for (remainingPieceOneCenter of remainingPieceOneCenters(); track $index) {
+            <circle [attr.cx]="remainingPieceOneCenter"
+                    [attr.cy]="pieceRadius()"
+                    [attr.r]="pieceRadius() - 5"
                     class="base mid-stroke player1-fill"/>
         }
-        @for (x of ArrayUtils.range(remainingZero); track x) {
-            <circle [attr.cx]="BOARD_WIDTH - getRemainingPieceCx(x)"
-                    [attr.cy]="BOARD_HEIGHT - PIECE_RADIUS"
-                    [attr.r]="PIECE_RADIUS - 5"
+        @for (remainingPieceZeroCenter of remainingPieceZeroCenters(); track $index) {
+            <circle [attr.cx]="remainingPieceZeroCenter"
+                    [attr.cy]="boardHeight() - pieceRadius()"
+                    [attr.r]="pieceRadius() - 5"
                     class="base mid-stroke player0-fill"/>
         }
     </g>
 
     <g id="board">
-        @for (square of board; track $index; let x = $index) {
-            <g [attr.transform]="getBlockTransform(x)">
-                @if (canDisplayArrow(x, PlayerOrNone.ZERO)) {
+        @for (squareInfo of viewInfos(); track $index; let x = $index) {
+            <g [attr.transform]="squareInfo.blockTransform">
+                @if (squareInfo.canDisplayArrow.get(Player.ZERO)) {
                     <polygon id="drop-arrow-zero-{{ x }}"
                              class="base mid-stroke"
-                             [ngClass]="getArrowClasses(PlayerOrNone.ZERO)"
+                             [ngClass]="squareInfo.arrowClasses.get(Player.ZERO)"
                              (click)="onArrowClick(x, PlayerOrNone.ZERO)"
                              [attr.points]="ARROW_COORD"
-                             [attr.transform]="getSVGTranslation(SPACE_SIZE / 2, -SPACE_SIZE / 2)"/>
+                             [attr.transform]="svgTransformPlayerZero"/>
                 }
-                @if (canDisplayArrow(x, PlayerOrNone.ONE)) {
+                @if (squareInfo.canDisplayArrow.get(Player.ONE)) {
                     <polygon id="drop-arrow-one-{{ x }}"
                              class="base mid-stroke"
-                             [ngClass]="getArrowClasses(PlayerOrNone.ONE)"
+                             [ngClass]="squareInfo.arrowClasses.get(Player.ONE)"
                              (click)="onArrowClick(x, PlayerOrNone.ONE)"
                              [attr.points]="ARROW_COORD"
-                             [attr.transform]="getSVGTranslation(0, -SPACE_SIZE / 2)"/>
+                             [attr.transform]="svgTransformPlayerOne"/>
                 }
                 <rect id="square-{{ x }}"
                       (click)="onSquareClick(x)"
@@ -20327,17 +20420,15 @@ __decorate16([
                       y="0"
                       [attr.width]="SPACE_SIZE"
                       [attr.height]="SPACE_SIZE"
-                      [ngClass]="getSquareClasses(x)"
+                      [ngClass]="squareInfo.classes"
                       class="base mid-stroke"/>
-                @for (i of ArrayUtils.range(square.count(PlayerOrNone.NONE)); track i) {
-                    <ng-container>
-                        <circle id="square-{{ x }}-piece-{{ i }}-out-of-{{ square.count(PlayerOrNone.NONE) }}"
-                                [attr.transform]="getCircleTransform(i, square)"
-                                (click)="onSquareClick(x)"
-                                r="10"
-                                [ngClass]="getPieceClasses(x, i, square)"
-                                class="base mid-stroke"/>
-                    </ng-container>
+                @for (pieceInfo of squareInfo.pieceInfos; track i; let i = $index) {
+                    <circle id="square-{{ x }}-piece-{{ i }}-out-of-{{ squareInfo.square.count(PlayerOrNone.NONE) }}"
+                            [attr.transform]="pieceInfo.transform"
+                            (click)="onSquareClick(x)"
+                            r="10"
+                            [ngClass]="pieceInfo.classes"
+                            class="base mid-stroke"/>
                 }
             </g>
         }
@@ -20347,7 +20438,7 @@ __decorate16([
   }], () => [], { onArrowClick: [], onSquareClick: [] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ApagosComponent, { className: "ApagosComponent", filePath: "src/app/games/apagos/apagos.component.ts", lineNumber: 40 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ApagosComponent, { className: "ApagosComponent", filePath: "src/app/games/apagos/apagos.component.ts", lineNumber: 55 });
 })();
 
 // src/app/games/checkers/common/CheckersTutorialStep.ts
@@ -21907,46 +21998,49 @@ function CoerceoComponent_For_4_Template(rf, ctx) {
     \u0275\u0275conditional(ctx_r2.isPyramid(coordAndContent_r5.coord) ? 1 : -1);
   }
 }
-function CoerceoComponent_Conditional_5_For_3_Template(rf, ctx) {
+function CoerceoComponent_Conditional_5_For_4_Template(rf, ctx) {
   if (rf & 1) {
-    const _r7 = \u0275\u0275getCurrentView();
+    const _r8 = \u0275\u0275getCurrentView();
     \u0275\u0275namespaceSVG();
     \u0275\u0275elementStart(0, "polygon", 7);
-    \u0275\u0275listener("click", function CoerceoComponent_Conditional_5_For_3_Template_polygon_click_0_listener() {
-      const possibleLanding_r8 = \u0275\u0275restoreView(_r7).$implicit;
+    \u0275\u0275listener("click", function CoerceoComponent_Conditional_5_For_4_Template_polygon_click_0_listener() {
+      const possibleLanding_r9 = \u0275\u0275restoreView(_r8).$implicit;
       const ctx_r2 = \u0275\u0275nextContext(2);
-      return \u0275\u0275resetView(ctx_r2.onSpaceClick(possibleLanding_r8));
+      return \u0275\u0275resetView(ctx_r2.onSpaceClick(possibleLanding_r9));
     });
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const possibleLanding_r8 = ctx.$implicit;
+    const possibleLanding_r9 = ctx.$implicit;
     const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("id", \u0275\u0275interpolate2("possible-landing-", possibleLanding_r8.x, "-", possibleLanding_r8.y));
-    \u0275\u0275attribute("points", ctx_r2.getTrianglePointsAt(possibleLanding_r8))("transform", ctx_r2.getTriangleInHexTranslation(possibleLanding_r8));
+    \u0275\u0275property("id", \u0275\u0275interpolate2("possible-landing-", possibleLanding_r9.x, "-", possibleLanding_r9.y));
+    \u0275\u0275attribute("points", ctx_r2.getTrianglePointsAt(possibleLanding_r9))("transform", ctx_r2.getTriangleInHexTranslation(possibleLanding_r9));
   }
 }
 function CoerceoComponent_Conditional_5_Template(rf, ctx) {
   if (rf & 1) {
     const _r6 = \u0275\u0275getCurrentView();
+    \u0275\u0275declareLet(0);
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "g")(1, "polygon", 5);
-    \u0275\u0275listener("click", function CoerceoComponent_Conditional_5_Template_polygon_click_1_listener() {
+    \u0275\u0275elementStart(1, "g")(2, "polygon", 5);
+    \u0275\u0275listener("click", function CoerceoComponent_Conditional_5_Template_polygon_click_2_listener() {
       \u0275\u0275restoreView(_r6);
+      const chosen_r7 = \u0275\u0275readContextLet(0);
       const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.onPyramidClick(ctx_r2.chosenCoord.get()));
+      return \u0275\u0275resetView(ctx_r2.onPyramidClick(chosen_r7));
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(2, CoerceoComponent_Conditional_5_For_3_Template, 1, 5, ":svg:polygon", 6, _forTrack22);
+    \u0275\u0275repeaterCreate(3, CoerceoComponent_Conditional_5_For_4_Template, 1, 5, ":svg:polygon", 6, _forTrack22);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
+    const chosen_r10 = \u0275\u0275storeLet(ctx_r2.chosenCoord().get());
+    \u0275\u0275advance(2);
+    \u0275\u0275property("id", \u0275\u0275interpolate2("selected-", chosen_r10.x, "-", chosen_r10.y));
+    \u0275\u0275attribute("points", ctx_r2.getPyramidPointsAt(chosen_r10))("transform", ctx_r2.getTriangleInHexTranslation(chosen_r10));
     \u0275\u0275advance();
-    \u0275\u0275property("id", \u0275\u0275interpolate2("selected-", ctx_r2.chosenCoord.get().x, "-", ctx_r2.chosenCoord.get().y));
-    \u0275\u0275attribute("points", ctx_r2.getPyramidPointsAt(ctx_r2.chosenCoord.get()))("transform", ctx_r2.getTriangleInHexTranslation(ctx_r2.chosenCoord.get()));
-    \u0275\u0275advance();
-    \u0275\u0275repeater(ctx_r2.possibleLandings);
+    \u0275\u0275repeater(ctx_r2.possibleLandings());
   }
 }
 function CoerceoComponent_Conditional_6_Conditional_0_Template(rf, ctx) {
@@ -21956,8 +22050,9 @@ function CoerceoComponent_Conditional_6_Conditional_0_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("id", \u0275\u0275interpolate2("last-start-", ctx_r2.lastStart.get().x, "-", ctx_r2.lastStart.get().y));
-    \u0275\u0275attribute("points", ctx_r2.getTrianglePointsAt(ctx_r2.lastStart.get()))("transform", ctx_r2.getTriangleInHexTranslation(ctx_r2.lastStart.get()));
+    const start_r11 = ctx_r2.lastStart().get();
+    \u0275\u0275property("id", \u0275\u0275interpolate2("last-start-", start_r11.x, "-", start_r11.y));
+    \u0275\u0275attribute("points", ctx_r2.getTrianglePointsAt(start_r11))("transform", ctx_r2.getTriangleInHexTranslation(start_r11));
   }
 }
 function CoerceoComponent_Conditional_6_Conditional_1_Template(rf, ctx) {
@@ -21967,8 +22062,9 @@ function CoerceoComponent_Conditional_6_Conditional_1_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("id", \u0275\u0275interpolate2("last-end-", ctx_r2.lastEnd.get().x, "-", ctx_r2.lastEnd.get().y));
-    \u0275\u0275attribute("points", ctx_r2.getTrianglePointsAt(ctx_r2.lastEnd.get()))("transform", ctx_r2.getTriangleInHexTranslation(ctx_r2.lastEnd.get()));
+    const end_r12 = ctx_r2.lastEnd().get();
+    \u0275\u0275property("id", \u0275\u0275interpolate2("last-end-", end_r12.x, "-", end_r12.y));
+    \u0275\u0275attribute("points", ctx_r2.getTrianglePointsAt(end_r12))("transform", ctx_r2.getTriangleInHexTranslation(end_r12));
   }
 }
 function CoerceoComponent_Conditional_6_Template(rf, ctx) {
@@ -21978,9 +22074,9 @@ function CoerceoComponent_Conditional_6_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275conditional(ctx_r2.lastStart.isPresent() ? 0 : -1);
+    \u0275\u0275conditional(ctx_r2.lastStart().isPresent() ? 0 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r2.lastEnd.isPresent() ? 1 : -1);
+    \u0275\u0275conditional(ctx_r2.lastEnd().isPresent() ? 1 : -1);
   }
 }
 function CoerceoComponent_For_8_Conditional_1_Template(rf, ctx) {
@@ -21993,17 +22089,17 @@ function CoerceoComponent_For_8_Conditional_1_Template(rf, ctx) {
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const player_r9 = \u0275\u0275nextContext().$implicit;
+    const player_r13 = \u0275\u0275nextContext().$implicit;
     const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275property("id", "tiles-count-" + player_r9.toString());
-    \u0275\u0275attribute("transform", ctx_r2.getTilesCountTranslation(player_r9));
+    \u0275\u0275property("id", "tiles-count-" + player_r13.toString());
+    \u0275\u0275attribute("transform", ctx_r2.getTilesCountTranslation(player_r13));
     \u0275\u0275advance();
-    \u0275\u0275property("ngClass", ctx_r2.getTilesCountClasses(player_r9));
-    \u0275\u0275attribute("points", ctx_r2.getTilesCountCoordinate())("stroke", ctx_r2.lastTurnWasTilesExchange(player_r9) ? "yellow" : "black");
+    \u0275\u0275property("ngClass", ctx_r2.getTilesCountClasses(player_r13));
+    \u0275\u0275attribute("points", ctx_r2.getTilesCountCoordinate())("stroke", ctx_r2.lastTurnWasTilesExchange(player_r13) ? "yellow" : "black");
     \u0275\u0275advance();
     \u0275\u0275attribute("font-size", ctx_r2.SPACE_SIZE / 2);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(ctx_r2.tiles.get(player_r9));
+    \u0275\u0275textInterpolate(ctx_r2.tiles().get(player_r13));
   }
 }
 function CoerceoComponent_For_8_Template(rf, ctx) {
@@ -22014,20 +22110,33 @@ function CoerceoComponent_For_8_Template(rf, ctx) {
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const player_r9 = ctx.$implicit;
+    const player_r13 = ctx.$implicit;
     const ctx_r2 = \u0275\u0275nextContext();
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r2.mustShowTilesOf(player_r9) ? 1 : -1);
+    \u0275\u0275conditional(ctx_r2.mustShowTilesOf(player_r13) ? 1 : -1);
   }
 }
 var CoerceoComponent = class _CoerceoComponent extends TriangularGameComponent {
-  tiles = PlayerNumberMap.of(0, 0);
-  NONE = FourStatePiece.UNREACHABLE;
-  INDICATOR_SIZE = 10;
-  chosenCoord = MGPOptional.empty();
-  lastStart = MGPOptional.empty();
-  lastEnd = MGPOptional.empty();
-  possibleLandings = [];
+  tiles = signal(PlayerNumberMap.of(0, 0), ...ngDevMode ? [{ debugName: "tiles" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  chosenCoord = signal(MGPOptional.empty(), ...ngDevMode ? [{ debugName: "chosenCoord" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  lastStart = signal(MGPOptional.empty(), ...ngDevMode ? [{ debugName: "lastStart" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  lastEnd = signal(MGPOptional.empty(), ...ngDevMode ? [{ debugName: "lastEnd" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  possibleLandings = signal([], ...ngDevMode ? [{ debugName: "possibleLandings" }] : (
+    /* istanbul ignore next */
+    []
+  ));
   constructor() {
     super("Coerceo");
     this.aiConfig = {
@@ -22065,29 +22174,29 @@ var CoerceoComponent = class _CoerceoComponent extends TriangularGameComponent {
   }
   updateBoard(_triggerAnimation) {
     return __async(this, null, function* () {
-      this.scores = MGPOptional.of(this.state().captures);
-      this.tiles = this.state().tiles;
       this.board = this.state().board;
+      this.scores = MGPOptional.of(this.state().captures);
+      this.tiles.set(this.state().tiles);
     });
   }
   showHighlight() {
-    this.possibleLandings = this.state().getLegalLandings(this.chosenCoord.get());
+    this.possibleLandings.set(this.state().getLegalLandings(this.chosenCoord().get()));
   }
   cancelMoveAttempt() {
-    this.chosenCoord = MGPOptional.empty();
-    this.possibleLandings = [];
+    this.chosenCoord.set(MGPOptional.empty());
+    this.possibleLandings.set([]);
   }
   showLastMove(move) {
     return __async(this, null, function* () {
       if (move instanceof CoerceoRegularMove) {
-        this.lastStart = MGPOptional.of(move.getStart());
-        this.lastEnd = MGPOptional.of(move.getEnd());
+        this.lastStart.set(MGPOptional.of(move.getStart()));
+        this.lastEnd.set(MGPOptional.of(move.getEnd()));
       }
     });
   }
   hideLastMove() {
-    this.lastStart = MGPOptional.empty();
-    this.lastEnd = MGPOptional.empty();
+    this.lastStart.set(MGPOptional.empty());
+    this.lastEnd.set(MGPOptional.empty());
   }
   onPyramidClick(coord) {
     return __async(this, null, function* () {
@@ -22102,9 +22211,9 @@ var CoerceoComponent = class _CoerceoComponent extends TriangularGameComponent {
   onClick(coord) {
     return __async(this, null, function* () {
       const currentPlayer = this.state().getCurrentPlayer();
-      if (this.chosenCoord.equalsValue(coord)) {
+      if (this.chosenCoord().equalsValue(coord)) {
         return this.cancelMove();
-      } else if (this.chosenCoord.isAbsent() || this.state().getPieceAt(coord).is(currentPlayer)) {
+      } else if (this.chosenCoord().isAbsent() || this.state().getPieceAt(coord).is(currentPlayer)) {
         return this.firstClick(coord);
       } else {
         return this.secondClick(coord);
@@ -22118,7 +22227,7 @@ var CoerceoComponent = class _CoerceoComponent extends TriangularGameComponent {
         const move = CoerceoTileExchangeMove.of(coord);
         return this.chooseMove(move);
       } else if (clickedPiece.is(this.state().getCurrentPlayer())) {
-        this.chosenCoord = MGPOptional.of(coord);
+        this.chosenCoord.set(MGPOptional.of(coord));
         this.showHighlight();
         return MGPValidation.SUCCESS;
       } else {
@@ -22128,8 +22237,8 @@ var CoerceoComponent = class _CoerceoComponent extends TriangularGameComponent {
   }
   secondClick(coord) {
     return __async(this, null, function* () {
-      if (this.possibleLandings.some((c) => c.equals(coord))) {
-        const move = CoerceoRegularMove.of(this.chosenCoord.get(), coord);
+      if (this.possibleLandings().some((c) => c.equals(coord))) {
+        const move = CoerceoRegularMove.of(this.chosenCoord().get(), coord);
         return this.chooseMove(move);
       } else {
         return this.cancelMove(CoerceoFailure.INVALID_DISTANCE());
@@ -22205,7 +22314,7 @@ var CoerceoComponent = class _CoerceoComponent extends TriangularGameComponent {
     return "" + corner0x + ", " + corner0y + ", " + corner1x + ", " + corner1y + ", " + corner2x + ", " + corner2y + ", " + corner3x + ", " + corner3y + ", " + corner4x + ", " + corner4y + ", " + corner5x + ", " + corner5y + ", " + corner0x + ", " + corner0y;
   }
   mustShowTilesOf(player) {
-    if (this.tiles.get(player) > 0) {
+    if (this.tiles().get(player) > 0) {
       return true;
     } else {
       return this.lastTurnWasTilesExchange(player);
@@ -22216,7 +22325,7 @@ var CoerceoComponent = class _CoerceoComponent extends TriangularGameComponent {
       return false;
     }
     const previousTiles = this.getPreviousState().tiles.get(player);
-    return previousTiles > this.tiles.get(player);
+    return previousTiles > this.tiles().get(player);
   }
   getTriangleInHexTranslation(coord) {
     const x2 = coord.x;
@@ -22281,7 +22390,7 @@ var CoerceoComponent = class _CoerceoComponent extends TriangularGameComponent {
       \u0275\u0275elementStart(0, "svg", 0);
       \u0275\u0275repeaterCreate(1, CoerceoComponent_For_2_Template, 2, 1, ":svg:g", null, _forTrack05);
       \u0275\u0275repeaterCreate(3, CoerceoComponent_For_4_Template, 2, 1, ":svg:g", null, _forTrack05);
-      \u0275\u0275conditionalCreate(5, CoerceoComponent_Conditional_5_Template, 4, 5, ":svg:g")(6, CoerceoComponent_Conditional_6_Template, 2, 2);
+      \u0275\u0275conditionalCreate(5, CoerceoComponent_Conditional_5_Template, 5, 6, ":svg:g")(6, CoerceoComponent_Conditional_6_Template, 2, 2);
       \u0275\u0275repeaterCreate(7, CoerceoComponent_For_8_Template, 2, 1, ":svg:g", null, _forTrack15);
       \u0275\u0275elementEnd();
     }
@@ -22292,7 +22401,7 @@ var CoerceoComponent = class _CoerceoComponent extends TriangularGameComponent {
       \u0275\u0275advance(2);
       \u0275\u0275repeater(ctx.state().getCoordsAndContents());
       \u0275\u0275advance(2);
-      \u0275\u0275conditional(ctx.chosenCoord.isPresent() ? 5 : 6);
+      \u0275\u0275conditional(ctx.chosenCoord().isPresent() ? 5 : 6);
       \u0275\u0275advance(2);
       \u0275\u0275repeater(ctx.Player.PLAYERS);
     }
@@ -22337,14 +22446,15 @@ __decorate18([
             }
         </g>
     }
-    @if (chosenCoord.isPresent()) {
+    @if (chosenCoord().isPresent()) {
+        @let chosen = chosenCoord().get();
         <g>
-            <polygon id="selected-{{ chosenCoord.get().x }}-{{ chosenCoord.get().y }}"
-                     [attr.points]="getPyramidPointsAt(chosenCoord.get())"
-                     [attr.transform]="getTriangleInHexTranslation(chosenCoord.get())"
+            <polygon id="selected-{{ chosen.x }}-{{ chosen.y }}"
+                     [attr.points]="getPyramidPointsAt(chosen)"
+                     [attr.transform]="getTriangleInHexTranslation(chosen)"
                      class="base no-fill mid-stroke selected-stroke"
-                     (click)="onPyramidClick(chosenCoord.get())"/>
-            @for (possibleLanding of possibleLandings; track possibleLanding.toString()) {
+                     (click)="onPyramidClick(chosen)"/>
+            @for (possibleLanding of possibleLandings(); track possibleLanding.toString()) {
                 <polygon id="possible-landing-{{ possibleLanding.x }}-{{ possibleLanding.y }}"
                          class="base no-fill mid-stroke clickable-stroke"
                          [attr.points]="getTrianglePointsAt(possibleLanding)"
@@ -22353,16 +22463,18 @@ __decorate18([
             }
         </g>
     } @else {
-        @if (lastStart.isPresent()) {
-            <polygon id="last-start-{{ lastStart.get().x }}-{{ lastStart.get().y }}"
-                     [attr.points]="getTrianglePointsAt(lastStart.get())"
-                     [attr.transform]="getTriangleInHexTranslation(lastStart.get())"
+        @if (lastStart().isPresent()) {
+            @let start = lastStart().get();
+            <polygon id="last-start-{{ start.x }}-{{ start.y }}"
+                     [attr.points]="getTrianglePointsAt(start)"
+                     [attr.transform]="getTriangleInHexTranslation(start)"
                      class="base no-fill mid-stroke last-move-stroke"/>
         }
-        @if (lastEnd.isPresent()) {
-            <polygon id="last-end-{{ lastEnd.get().x }}-{{ lastEnd.get().y }}"
-                     [attr.points]="getTrianglePointsAt(lastEnd.get())"
-                     [attr.transform]="getTriangleInHexTranslation(lastEnd.get())"
+        @if (lastEnd().isPresent()) {
+            @let end = lastEnd().get();
+            <polygon id="last-end-{{ end.x }}-{{ end.y }}"
+                     [attr.points]="getTrianglePointsAt(end)"
+                     [attr.transform]="getTriangleInHexTranslation(end)"
                      class="base no-fill mid-stroke last-move-stroke"/>
         }
     }
@@ -22379,7 +22491,7 @@ __decorate18([
                           class="text-giant"
                           x="35"
                           y="45"
-                          [attr.font-size]="SPACE_SIZE / 2">{{ tiles.get(player) }}</text>
+                          [attr.font-size]="SPACE_SIZE / 2">{{ tiles().get(player) }}</text>
                 </g>
             }
         </g>
@@ -42879,4 +42991,4 @@ export {
   BaseComponent,
   GameInfo
 };
-//# sourceMappingURL=chunk-XBGDD2OO.js.map
+//# sourceMappingURL=chunk-RTZXWW77.js.map
