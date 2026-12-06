@@ -1,6 +1,6 @@
 import {
   BackendService
-} from "./chunk-MUC2RTLK.js";
+} from "./chunk-GNCDK2DH.js";
 import {
   AuthUser,
   ConnectedUserService
@@ -148,4 +148,4 @@ export {
   GameActionFailure,
   CurrentGameService
 };
-//# sourceMappingURL=chunk-K3AEZSPE.js.map
+//# sourceMappingURL=chunk-6EOZXOR4.js.map

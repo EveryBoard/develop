@@ -1,6 +1,6 @@
 import {
   BackendService
-} from "./chunk-MUC2RTLK.js";
+} from "./chunk-GNCDK2DH.js";
 import {
   Debug
 } from "./chunk-AH44PEYD.js";
@@ -188,4 +188,4 @@ GameService = __decorate([
 export {
   GameService
 };
-//# sourceMappingURL=chunk-TJYGOGZ4.js.map
+//# sourceMappingURL=chunk-AUAO2C33.js.map

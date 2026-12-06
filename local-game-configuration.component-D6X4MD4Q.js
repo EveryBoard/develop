@@ -1,14 +1,14 @@
 import {
   DemoCardWrapperComponent
-} from "./chunk-K2EGG7CR.js";
-import "./chunk-HVJG7DBE.js";
+} from "./chunk-N3PWGASL.js";
+import "./chunk-DQVR6DPD.js";
 import {
   RulesConfigurationComponent
-} from "./chunk-HWMMFAVI.js";
+} from "./chunk-OB2F5WKF.js";
 import {
   BaseWrapperComponent
-} from "./chunk-AB6HOASQ.js";
-import "./chunk-G3QH4LPQ.js";
+} from "./chunk-PG5L5N6B.js";
+import "./chunk-247CIGAP.js";
 import "./chunk-LBQNMOIH.js";
 import {
   Router
@@ -201,4 +201,4 @@ var LocalGameConfigurationComponent = class _LocalGameConfigurationComponent ext
 export {
   LocalGameConfigurationComponent
 };
-//# sourceMappingURL=local-game-configuration.component-6BMP34UP.js.map
+//# sourceMappingURL=local-game-configuration.component-D6X4MD4Q.js.map

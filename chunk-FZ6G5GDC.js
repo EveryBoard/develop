@@ -1,6 +1,6 @@
 import {
   BackendService
-} from "./chunk-MUC2RTLK.js";
+} from "./chunk-GNCDK2DH.js";
 import {
   Debug
 } from "./chunk-AH44PEYD.js";
@@ -57,4 +57,4 @@ ChatService = __decorate([
 export {
   ChatService
 };
-//# sourceMappingURL=chunk-MHIPGHNA.js.map
+//# sourceMappingURL=chunk-FZ6G5GDC.js.map

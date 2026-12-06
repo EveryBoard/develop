@@ -2,7 +2,7 @@ import {
   BaseComponent,
   GameInfo,
   MessageDisplayer
-} from "./chunk-G3QH4LPQ.js";
+} from "./chunk-247CIGAP.js";
 import {
   ActivatedRoute,
   Router
@@ -143,7 +143,7 @@ var GameWrapper = class _GameWrapper extends BaseWrapperComponent {
   }
   createGameComponent(component) {
     return __async(this, null, function* () {
-      Utils.assert(this.boardRef != null, "Board element should be present");
+      Utils.assert(this.boardRef() != null, "Board element should be present");
       const componentRef = Utils.getNonNullable(this.boardRef()).createComponent(component);
       this.gameComponent = componentRef.instance;
       this.gameComponent.chooseMove = (m) => {
@@ -172,7 +172,7 @@ var GameWrapper = class _GameWrapper extends BaseWrapperComponent {
     return __async(this, null, function* () {
       this.role = role;
       if (role.isNone()) {
-        this.gameComponent.setPointOfView(Player.ZERO);
+        this.gameComponent.setPointOfView(this.gameComponent.getCurrentPlayer());
       } else {
         this.gameComponent.setPointOfView(role);
       }
@@ -312,4 +312,4 @@ export {
   GameWrapperMessages,
   GameWrapper
 };
-//# sourceMappingURL=chunk-AB6HOASQ.js.map
+//# sourceMappingURL=chunk-PG5L5N6B.js.map
