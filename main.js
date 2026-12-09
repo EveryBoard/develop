@@ -1,37 +1,37 @@
 import {
   ConfigRoomService
-} from "./chunk-QWNNHKM3.js";
+} from "./chunk-5KTOMIWB.js";
 import {
   GameService
-} from "./chunk-AUAO2C33.js";
+} from "./chunk-L7BWLUJM.js";
 import {
   ChatService
-} from "./chunk-FZ6G5GDC.js";
+} from "./chunk-O72SZZHA.js";
 import {
   CurrentGameService
-} from "./chunk-6EOZXOR4.js";
+} from "./chunk-KLI67OA2.js";
 import {
   environment
-} from "./chunk-GNCDK2DH.js";
+} from "./chunk-FHWHT4IO.js";
 import {
   GameInfo,
   MessageDisplayer
-} from "./chunk-247CIGAP.js";
+} from "./chunk-G3TK4PT3.js";
 import {
   ThemeService
-} from "./chunk-UXLGKRQL.js";
+} from "./chunk-F6R3OGG4.js";
 import {
   FaIconComponent,
   faCog,
   faSpinner
-} from "./chunk-LBQNMOIH.js";
+} from "./chunk-W44JLNZE.js";
 import {
   Router,
   RouterLink,
   RouterOutlet,
   bootstrapApplication,
   provideRouter
-} from "./chunk-VNLMPUFV.js";
+} from "./chunk-D7BWWCRQ.js";
 import {
   AuthUser,
   ConnectedUserService,
@@ -44,7 +44,7 @@ import {
   initializeApp,
   serverTimestamp,
   terminate
-} from "./chunk-GWC6PILS.js";
+} from "./chunk-4K4XVY27.js";
 import {
   LocaleUtils,
   MGPOptional,
@@ -54,8 +54,9 @@ import {
 import {
   NgClass,
   registerLocaleData
-} from "./chunk-LPTF4T42.js";
+} from "./chunk-FXXGBQ3K.js";
 import {
+  ChangeDetectionStrategy,
   Component,
   Injectable,
   LOCALE_ID,
@@ -89,7 +90,7 @@ import {
   ɵɵrestoreView,
   ɵɵtext,
   ɵɵtextInterpolate
-} from "./chunk-ZESDHCPZ.js";
+} from "./chunk-H3STCWWS.js";
 
 // node_modules/@angular/common/locales/fr.js
 /**
@@ -112,7 +113,7 @@ var fr_default = ["fr", [["AM", "PM"]], u, [["D", "L", "M", "M", "J", "V", "S"],
 
 // node_modules/@angular/localize/fesm2022/_localize-chunk.mjs
 /**
- * @license Angular v21.2.22
+ * @license Angular v22.3.2
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -347,7 +348,7 @@ function findEndOfBlock(cooked, raw) {
 
 // node_modules/@angular/localize/fesm2022/localize.mjs
 /**
- * @license Angular v21.2.22
+ * @license Angular v22.3.2
  * (c) 2010-2026 Google LLC. https://angular.dev/
  * License: MIT
  */
@@ -371,7 +372,7 @@ function translate$1(translations, messageParts, substitutions) {
     throw new MissingTranslationError(message);
   }
   return [translation.messageParts, translation.placeholderNames.map((placeholder) => {
-    if (message.substitutions.hasOwnProperty(placeholder)) {
+    if (Object.hasOwn(message.substitutions, placeholder)) {
       return message.substitutions[placeholder];
     } else {
       throw new Error(`There is a placeholder name mismatch with the translation provided for the message ${describeMessage(message)}.
@@ -380,6 +381,7 @@ The translation contains a placeholder with name ${placeholder}, which does not 
   })];
 }
 function parseTranslation(messageString) {
+  messageString = messageString.replace(/\uFFFD/g, "");
   const parts = messageString.split(/{\$([^}]*)}/);
   const messageParts = [parts[0]];
   const placeholderNames = [];
@@ -410,7 +412,7 @@ function loadTranslations(translations) {
     $localize.translate = translate;
   }
   if (!$localize.TRANSLATIONS) {
-    $localize.TRANSLATIONS = {};
+    $localize.TRANSLATIONS = /* @__PURE__ */ Object.create(null);
   }
   Object.keys(translations).forEach((key) => {
     $localize.TRANSLATIONS[key] = parseTranslation(translations[key]);
@@ -540,41 +542,56 @@ var HeaderComponent = class _HeaderComponent {
   faSpinner = faSpinner;
   userSubscription = new Subscription();
   currentGameSubscription = new Subscription();
-  connectedUser = signal(AuthUser.NOT_CONNECTED, ...ngDevMode ? [{ debugName: "connectedUser" }] : (
-    /* istanbul ignore next */
-    []
-  ));
-  currentGameState = signal(MGPOptional.empty(), ...ngDevMode ? [{ debugName: "currentGameState" }] : (
-    /* istanbul ignore next */
-    []
-  ));
+  connectedUser = signal(
+    AuthUser.NOT_CONNECTED,
+    ...ngDevMode ? [{ debugName: "connectedUser" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  currentGameState = signal(
+    MGPOptional.empty(),
+    ...ngDevMode ? [{ debugName: "currentGameState" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
   showMenu = false;
   currentGame = this.currentGameState.asReadonly();
-  loading = signal(true, ...ngDevMode ? [{ debugName: "loading" }] : (
-    /* istanbul ignore next */
-    []
-  ));
-  username = computed(() => {
-    return this.connectedUser().username.orElse(this.connectedUser().email);
-  }, ...ngDevMode ? [{ debugName: "username" }] : (
-    /* istanbul ignore next */
-    []
-  ));
-  currentGameLabel = computed(() => {
-    const currentGame = this.currentGame().get();
-    const gameName = GameInfo.getByUrlName(currentGame.gameName).get().name;
-    if (currentGame.role === "Observer" || currentGame.role === "Candidate") {
-      return $localize`${gameName} by ${currentGame.creator.name}`;
-    }
-    if (currentGame.opponent == null) {
-      return $localize`${gameName} (waiting for opponent)`;
-    }
-    const opponentName = this.connectedUser().id === currentGame.creator.id ? Utils.getNonNullable(currentGame.opponent.name) : currentGame.creator.name;
-    return $localize`${gameName} against ${opponentName}`;
-  }, ...ngDevMode ? [{ debugName: "currentGameLabel" }] : (
-    /* istanbul ignore next */
-    []
-  ));
+  loading = signal(
+    true,
+    ...ngDevMode ? [{ debugName: "loading" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  username = computed(
+    () => {
+      return this.connectedUser().username.orElse(this.connectedUser().email);
+    },
+    ...ngDevMode ? [{ debugName: "username" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  currentGameLabel = computed(
+    () => {
+      const currentGame = this.currentGame().get();
+      const gameName = GameInfo.getByUrlName(currentGame.gameName).get().name;
+      if (currentGame.role === "Observer" || currentGame.role === "Candidate") {
+        return $localize`${gameName} by ${currentGame.creator.name}`;
+      }
+      if (currentGame.opponent == null) {
+        return $localize`${gameName} (waiting for opponent)`;
+      }
+      const opponentName = this.connectedUser().id === currentGame.creator.id ? Utils.getNonNullable(currentGame.opponent.name) : currentGame.creator.name;
+      return $localize`${gameName} against ${opponentName}`;
+    },
+    ...ngDevMode ? [{ debugName: "currentGameLabel" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
   ngOnInit() {
     this.userSubscription = this.connectedUserService.subscribeToUser((user) => {
       this.connectedUser.set(user);
@@ -606,84 +623,120 @@ var HeaderComponent = class _HeaderComponent {
   static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _HeaderComponent, selectors: [["app-header"]], decls: 36, vars: 19, consts: () => {
     let i18n_0;
     if (false) {
-      const MSG_EXTERNAL_4930506384627295710$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_0 = goog.getMsg("Settings");
+      const MSG_EXTERNAL_4930506384627295710$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_0 = (
+        /* @ts-ignore */
+        goog.getMsg("Settings")
+      );
       i18n_0 = MSG_EXTERNAL_4930506384627295710$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_0;
     } else {
       i18n_0 = $localize`Settings`;
     }
     let i18n_1;
     if (false) {
-      const MSG_EXTERNAL_2821179408673282599$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_1 = goog.getMsg("Home");
+      const MSG_EXTERNAL_2821179408673282599$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_1 = (
+        /* @ts-ignore */
+        goog.getMsg("Home")
+      );
       i18n_1 = MSG_EXTERNAL_2821179408673282599$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_1;
     } else {
       i18n_1 = $localize`Home`;
     }
     let i18n_2;
     if (false) {
-      const MSG_EXTERNAL_6017042194813294080$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_2 = goog.getMsg("Play online");
+      const MSG_EXTERNAL_6017042194813294080$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_2 = (
+        /* @ts-ignore */
+        goog.getMsg("Play online")
+      );
       i18n_2 = MSG_EXTERNAL_6017042194813294080$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_2;
     } else {
       i18n_2 = $localize`Play online`;
     }
     let i18n_3;
     if (false) {
-      const MSG_EXTERNAL_4190634170116728013$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_3 = goog.getMsg("Create a game");
+      const MSG_EXTERNAL_4190634170116728013$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_3 = (
+        /* @ts-ignore */
+        goog.getMsg("Create a game")
+      );
       i18n_3 = MSG_EXTERNAL_4190634170116728013$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_3;
     } else {
       i18n_3 = $localize`Create a game`;
     }
     let i18n_4;
     if (false) {
-      const MSG_EXTERNAL_5801676690179723464$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_4 = goog.getMsg("Join a game");
+      const MSG_EXTERNAL_5801676690179723464$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_4 = (
+        /* @ts-ignore */
+        goog.getMsg("Join a game")
+      );
       i18n_4 = MSG_EXTERNAL_5801676690179723464$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_4;
     } else {
       i18n_4 = $localize`Join a game`;
     }
     let i18n_5;
     if (false) {
-      const MSG_EXTERNAL_2615338817912103674$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_5 = goog.getMsg("Play offline");
+      const MSG_EXTERNAL_2615338817912103674$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_5 = (
+        /* @ts-ignore */
+        goog.getMsg("Play offline")
+      );
       i18n_5 = MSG_EXTERNAL_2615338817912103674$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_5;
     } else {
       i18n_5 = $localize`Play offline`;
     }
     let i18n_6;
     if (false) {
-      const MSG_EXTERNAL_4190634170116728013$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_6 = goog.getMsg("Create a game");
+      const MSG_EXTERNAL_4190634170116728013$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_6 = (
+        /* @ts-ignore */
+        goog.getMsg("Create a game")
+      );
       i18n_6 = MSG_EXTERNAL_4190634170116728013$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_6;
     } else {
       i18n_6 = $localize`Create a game`;
     }
     let i18n_7;
     if (false) {
-      const MSG_EXTERNAL_3468367367164457633$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_7 = goog.getMsg("Learn the rules");
+      const MSG_EXTERNAL_3468367367164457633$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_7 = (
+        /* @ts-ignore */
+        goog.getMsg("Learn the rules")
+      );
       i18n_7 = MSG_EXTERNAL_3468367367164457633$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_7;
     } else {
       i18n_7 = $localize`Learn the rules`;
     }
     let i18n_8;
     if (false) {
-      const MSG_EXTERNAL_4086606389696938932$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_8 = goog.getMsg("Account");
+      const MSG_EXTERNAL_4086606389696938932$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_8 = (
+        /* @ts-ignore */
+        goog.getMsg("Account")
+      );
       i18n_8 = MSG_EXTERNAL_4086606389696938932$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_8;
     } else {
       i18n_8 = $localize`Account`;
     }
     let i18n_9;
     if (false) {
-      const MSG_EXTERNAL_7507948636555938109$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_9 = goog.getMsg("Log out");
+      const MSG_EXTERNAL_7507948636555938109$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_9 = (
+        /* @ts-ignore */
+        goog.getMsg("Log out")
+      );
       i18n_9 = MSG_EXTERNAL_7507948636555938109$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_9;
     } else {
       i18n_9 = $localize`Log out`;
     }
     let i18n_10;
     if (false) {
-      const MSG_EXTERNAL_3301086086650990787$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_10 = goog.getMsg("Register");
+      const MSG_EXTERNAL_3301086086650990787$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_10 = (
+        /* @ts-ignore */
+        goog.getMsg("Register")
+      );
       i18n_10 = MSG_EXTERNAL_3301086086650990787$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_10;
     } else {
       i18n_10 = $localize`Register`;
     }
     let i18n_11;
     if (false) {
-      const MSG_EXTERNAL_2336550011721758066$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_11 = goog.getMsg("Log in");
+      const MSG_EXTERNAL_2336550011721758066$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_11 = (
+        /* @ts-ignore */
+        goog.getMsg("Log in")
+      );
       i18n_11 = MSG_EXTERNAL_2336550011721758066$$SRC_APP_COMPONENTS_NORMAL_COMPONENT_HEADER_HEADER_COMPONENT_TS_11;
     } else {
       i18n_11 = $localize`Log in`;
@@ -760,12 +813,12 @@ var HeaderComponent = class _HeaderComponent {
       \u0275\u0275advance(2);
       \u0275\u0275conditional(ctx.loading() ? 34 : 35);
     }
-  }, dependencies: [RouterLink, NgClass, FaIconComponent], encapsulation: 2 });
+  }, dependencies: [RouterLink, NgClass, FaIconComponent], encapsulation: 2, changeDetection: 1 });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(HeaderComponent, [{
     type: Component,
-    args: [{ selector: "app-header", imports: [RouterLink, NgClass, FaIconComponent], template: `<nav class="navbar is-primary"
+    args: [{ selector: "app-header", changeDetection: ChangeDetectionStrategy.Eager, imports: [RouterLink, NgClass, FaIconComponent], template: `<nav class="navbar is-primary"
      role="navigation"
      aria-label="main navigation">
     <div class="navbar-brand">
@@ -884,7 +937,7 @@ var HeaderComponent = class _HeaderComponent {
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(HeaderComponent, { className: "HeaderComponent", filePath: "src/app/components/normal-component/header/header.component.ts", lineNumber: 20 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(HeaderComponent, { className: "HeaderComponent", filePath: "src/app/components/normal-component/header/header.component.ts", lineNumber: 21 });
 })();
 
 // src/app/dao/ErrorDAO.ts
@@ -984,7 +1037,10 @@ var AppComponent = class _AppComponent {
   static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _AppComponent, selectors: [["app-root"]], decls: 18, vars: 3, consts: () => {
     let i18n_0;
     if (false) {
-      const MSG_EXTERNAL_9061145701555774368$$SRC_APP_APP_COMPONENT_TS_0 = goog.getMsg("If you like {$startTagStrong}EveryBoard{$closeTagStrong}, follow us!", { "closeTagStrong": "\uFFFD/#8\uFFFD", "startTagStrong": "\uFFFD#8\uFFFD" }, { original_code: { "closeTagStrong": "</strong>", "startTagStrong": "<strong>" } });
+      const MSG_EXTERNAL_9061145701555774368$$SRC_APP_APP_COMPONENT_TS_0 = (
+        /* @ts-ignore */
+        goog.getMsg("If you like {$startTagStrong}EveryBoard{$closeTagStrong}, follow us!", { "closeTagStrong": "\uFFFD/#8\uFFFD", "startTagStrong": "\uFFFD#8\uFFFD" }, { original_code: { "closeTagStrong": "</strong>", "startTagStrong": "<strong>" } })
+      );
       i18n_0 = MSG_EXTERNAL_9061145701555774368$$SRC_APP_APP_COMPONENT_TS_0;
     } else {
       i18n_0 = $localize`If you like ${"\uFFFD#8\uFFFD"}:START_TAG_STRONG:EveryBoard${"\uFFFD/#8\uFFFD"}:CLOSE_TAG_STRONG:, follow us!`;
@@ -1026,12 +1082,12 @@ var AppComponent = class _AppComponent {
     HeaderComponent,
     RouterOutlet,
     FaIconComponent
-  ], encapsulation: 2 });
+  ], encapsulation: 2, changeDetection: 1 });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(AppComponent, [{
     type: Component,
-    args: [{ selector: "app-root", imports: [
+    args: [{ selector: "app-root", changeDetection: ChangeDetectionStrategy.Eager, imports: [
       HeaderComponent,
       RouterOutlet,
       FaIconComponent
@@ -1039,7 +1095,7 @@ var AppComponent = class _AppComponent {
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "src/app/app.component.ts", lineNumber: 19 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "src/app/app.component.ts", lineNumber: 20 });
 })();
 
 // src/app/guard/account-guard.ts
@@ -1201,26 +1257,26 @@ var VerifiedAccountGuard = class _VerifiedAccountGuard extends AccountGuard {
 
 // src/app/app.routes.ts
 var routes = [
-  { path: "login", loadComponent: () => import("./login.component-AAARVZIF.js").then((m) => m.LoginComponent) },
-  { path: "lobby", loadComponent: () => import("./lobby.component-5CW5AQ56.js").then((m) => m.LobbyComponent), canActivate: [VerifiedAccountGuard] },
-  { path: "account", loadComponent: () => import("./account.component-EWMMECQJ.js").then((m) => m.AccountComponent), canActivate: [VerifiedAccountGuard] },
-  { path: "settings", loadComponent: () => import("./settings.component-VLYLG565.js").then((m) => m.SettingsComponent) },
-  { path: "register", loadComponent: () => import("./register.component-AJGB56UP.js").then((m) => m.RegisterComponent), canActivate: [NotConnectedGuard] },
-  { path: "reset-password", loadComponent: () => import("./reset-password.component-JNDULT54.js").then((m) => m.ResetPasswordComponent) },
-  { path: "notFound/:message", loadComponent: () => import("./not-found.component-EY26YHTF.js").then((m) => m.NotFoundComponent) },
-  { path: "nextGameLoading", loadComponent: () => import("./next-game-loading.component-UXDFVP6O.js").then((m) => m.NextGameLoadingComponent), canActivate: [VerifiedAccountGuard] },
-  { path: "verify-account", loadComponent: () => import("./verify-account.component-NNSSCS7K.js").then((m) => m.VerifyAccountComponent), canActivate: [ConnectedButNotVerifiedGuard] },
-  { path: "play", loadComponent: () => import("./online-game-selection.component-7JTJKW6X.js").then((m) => m.OnlineGameSelectionComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
-  { path: "play/:game", loadComponent: () => import("./online-game-creation.component-APRJUCMP.js").then((m) => m.OnlineGameCreationComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
-  { path: "play/:game/:id", loadComponent: () => import("./online-game-wrapper.component-PKG2PSLW.js").then((m) => m.OnlineGameWrapperComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
-  { path: "local", loadComponent: () => import("./local-game-creation.component-HBNKRFH6.js").then((m) => m.LocalGameCreationComponent) },
-  { path: "local/:game/config", loadComponent: () => import("./local-game-configuration.component-D6X4MD4Q.js").then((m) => m.LocalGameConfigurationComponent) },
-  { path: "local/:game", loadComponent: () => import("./local-game-wrapper.component-EH6ZPVCB.js").then((m) => m.LocalGameWrapperComponent) },
-  { path: "tutorial", loadComponent: () => import("./tutorial-game-creation.component-VPSGBUW7.js").then((m) => m.TutorialGameCreationComponent) },
-  { path: "tutorial/:game", loadComponent: () => import("./tutorial-game-wrapper.component-DIYKXS4V.js").then((m) => m.TutorialGameWrapperComponent) },
-  { path: "", loadComponent: () => import("./welcome.component-TLUVQ3SJ.js").then((m) => m.WelcomeComponent) },
-  { path: "demo", loadComponent: () => import("./demo-page.component-QOCCCBJY.js").then((m) => m.DemoPageComponent) },
-  { path: "**", loadComponent: () => import("./not-found.component-EY26YHTF.js").then((m) => m.NotFoundComponent) }
+  { path: "login", loadComponent: () => import("./login.component-THRO43VX.js").then((m) => m.LoginComponent) },
+  { path: "lobby", loadComponent: () => import("./lobby.component-BNLWP67B.js").then((m) => m.LobbyComponent), canActivate: [VerifiedAccountGuard] },
+  { path: "account", loadComponent: () => import("./account.component-YJDUR5JS.js").then((m) => m.AccountComponent), canActivate: [VerifiedAccountGuard] },
+  { path: "settings", loadComponent: () => import("./settings.component-UGITUF2U.js").then((m) => m.SettingsComponent) },
+  { path: "register", loadComponent: () => import("./register.component-R7FWJUJI.js").then((m) => m.RegisterComponent), canActivate: [NotConnectedGuard] },
+  { path: "reset-password", loadComponent: () => import("./reset-password.component-S3SGFWFL.js").then((m) => m.ResetPasswordComponent) },
+  { path: "notFound/:message", loadComponent: () => import("./not-found.component-UZFGQYSL.js").then((m) => m.NotFoundComponent) },
+  { path: "nextGameLoading", loadComponent: () => import("./next-game-loading.component-NK4NIVTX.js").then((m) => m.NextGameLoadingComponent), canActivate: [VerifiedAccountGuard] },
+  { path: "verify-account", loadComponent: () => import("./verify-account.component-Y7AAZKP3.js").then((m) => m.VerifyAccountComponent), canActivate: [ConnectedButNotVerifiedGuard] },
+  { path: "play", loadComponent: () => import("./online-game-selection.component-MBAPWAJL.js").then((m) => m.OnlineGameSelectionComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
+  { path: "play/:game", loadComponent: () => import("./online-game-creation.component-LDKIAJUX.js").then((m) => m.OnlineGameCreationComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
+  { path: "play/:game/:id", loadComponent: () => import("./online-game-wrapper.component-5RAXYI72.js").then((m) => m.OnlineGameWrapperComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
+  { path: "local", loadComponent: () => import("./local-game-creation.component-PI4HUK23.js").then((m) => m.LocalGameCreationComponent) },
+  { path: "local/:game/config", loadComponent: () => import("./local-game-configuration.component-SOOHP36O.js").then((m) => m.LocalGameConfigurationComponent) },
+  { path: "local/:game", loadComponent: () => import("./local-game-wrapper.component-4LDCMLFY.js").then((m) => m.LocalGameWrapperComponent) },
+  { path: "tutorial", loadComponent: () => import("./tutorial-game-creation.component-PIGQKPWD.js").then((m) => m.TutorialGameCreationComponent) },
+  { path: "tutorial/:game", loadComponent: () => import("./tutorial-game-wrapper.component-L7FYSDF2.js").then((m) => m.TutorialGameWrapperComponent) },
+  { path: "", loadComponent: () => import("./welcome.component-EE5JFX4F.js").then((m) => m.WelcomeComponent) },
+  { path: "demo", loadComponent: () => import("./demo-page.component-ABXHNAS4.js").then((m) => m.DemoPageComponent) },
+  { path: "**", loadComponent: () => import("./not-found.component-UZFGQYSL.js").then((m) => m.NotFoundComponent) }
 ];
 function initializeFirebase(terminateFirestore = terminate) {
   initializeApp(environment.firebaseConfig);
@@ -1276,4 +1332,5 @@ if (runtimeTranslations && locale !== "en") {
 } else {
   bootstrapApp();
 }
+//# debugId=a59412b4-5245-5bcb-81af-ec258eafec01
 //# sourceMappingURL=main.js.map
