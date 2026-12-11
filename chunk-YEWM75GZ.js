@@ -13028,6 +13028,7 @@ var PylosState = class _PylosState extends GameState {
 
 // games/dist/games/pylos/PylosRules.js
 var PylosRules = class _PylosRules extends Rules {
+  static PIECES_PER_PLAYER = 15;
   static singleton = MGPOptional.empty();
   static get() {
     if (_PylosRules.singleton.isAbsent()) {
@@ -13124,9 +13125,9 @@ var PylosRules = class _PylosRules extends Rules {
   }
   static getGameStatus(node) {
     const ownershipMap = node.gameState.getPiecesRepartition();
-    if (ownershipMap.get(Player.ZERO) === 15) {
+    if (ownershipMap.get(Player.ZERO) === _PylosRules.PIECES_PER_PLAYER) {
       return GameStatus.ONE_WON;
-    } else if (ownershipMap.get(Player.ONE) === 15) {
+    } else if (ownershipMap.get(Player.ONE) === _PylosRules.PIECES_PER_PLAYER) {
       return GameStatus.ZERO_WON;
     } else {
       return GameStatus.ONGOING;
@@ -35622,210 +35623,122 @@ var __decorate40 = function(decorators, target, key, desc) {
   else for (var i2 = decorators.length - 1; i2 >= 0; i2--) if (d2 = decorators[i2]) r2 = (c < 3 ? d2(r2) : c > 3 ? d2(target, key, r2) : d2(target, key)) || r2;
   return c > 3 && r2 && Object.defineProperty(target, key, r2), r2;
 };
-var _c06 = () => [0, 1, 2];
-var _forTrack024 = ($index, $item) => $item.getValue();
-var _forTrack115 = ($index, $item) => $item.toString();
-function PylosComponent_For_3_For_2_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275namespaceSVG();
-    \u0275\u0275element(0, "circle", 6);
-  }
-  if (rf & 2) {
-    const p_r1 = ctx.$implicit;
-    const player_r2 = \u0275\u0275nextContext().$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275property("id", \u0275\u0275interpolate2("piece-", player_r2.toString(), "-", p_r1))("ngClass", ctx_r2.getPlayerClass(player_r2));
-    \u0275\u0275attribute("cx", ctx_r2.SPACE_SIZE / 4 + (ctx_r2.boardWidth - ctx_r2.SPACE_SIZE / 4) * (p_r1 / 15))("cy", ctx_r2.getPiecesCyForPlayer(player_r2))("r", ctx_r2.SPACE_SIZE / 4 - ctx_r2.STROKE_WIDTH);
-  }
-}
+var _forTrack024 = ($index, $item) => $item.id;
+var _forTrack115 = ($index, $item) => $item.key;
 function PylosComponent_For_3_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "g");
-    \u0275\u0275repeaterCreate(1, PylosComponent_For_3_For_2_Template, 1, 7, "circle", 6, \u0275\u0275repeaterTrackByIndex);
-    \u0275\u0275elementEnd();
+    \u0275\u0275element(0, "circle", 3);
   }
   if (rf & 2) {
-    const player_r2 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275advance();
-    \u0275\u0275repeater(ctx_r2.getPlayerSidePieces(player_r2));
+    const piece_r1 = ctx.$implicit;
+    \u0275\u0275property("id", piece_r1.id)("ngClass", piece_r1.playerClass);
+    \u0275\u0275attribute("cx", piece_r1.cx)("cy", piece_r1.cy)("r", piece_r1.radius);
   }
 }
-function PylosComponent_For_8_For_2_For_2_Conditional_1_Conditional_1_Template(rf, ctx) {
+function PylosComponent_For_8_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
-    const _r4 = \u0275\u0275getCurrentView();
+    const _r2 = \u0275\u0275getCurrentView();
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "circle", 7);
-    \u0275\u0275listener("click", function PylosComponent_For_8_For_2_For_2_Conditional_1_Conditional_1_Template_circle_click_0_listener() {
-      \u0275\u0275restoreView(_r4);
-      const x_r5 = \u0275\u0275nextContext(2).$implicit;
-      const y_r6 = \u0275\u0275nextContext().$implicit;
-      const z_r7 = \u0275\u0275nextContext().$implicit;
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.onPieceClick(x_r5, y_r6, z_r7));
+    \u0275\u0275elementStart(0, "circle", 8);
+    \u0275\u0275listener("click", function PylosComponent_For_8_Conditional_0_Template_circle_click_0_listener() {
+      \u0275\u0275restoreView(_r2);
+      const space_r3 = \u0275\u0275nextContext().$implicit;
+      const ctx_r3 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r3.onPieceClick(space_r3.coord.x, space_r3.coord.y, space_r3.coord.z));
     });
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const x_r5 = \u0275\u0275nextContext(2).$implicit;
-    const y_r6 = \u0275\u0275nextContext().$implicit;
-    const z_r7 = \u0275\u0275nextContext().$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275property("id", \u0275\u0275interpolate3("piece-", x_r5, "-", y_r6, "-", z_r7))("ngClass", ctx_r2.getPieceClasses(x_r5, y_r6, z_r7));
-    \u0275\u0275attribute("r", ctx_r2.getPieceRadius(z_r7) - ctx_r2.STROKE_WIDTH)("cx", ctx_r2.getPieceCx(x_r5, y_r6, z_r7))("cy", ctx_r2.getPieceCy(x_r5, y_r6, z_r7));
+    const space_r3 = \u0275\u0275nextContext().$implicit;
+    const ctx_r3 = \u0275\u0275nextContext();
+    \u0275\u0275property("id", \u0275\u0275interpolate3("piece-", space_r3.coord.x, "-", space_r3.coord.y, "-", space_r3.coord.z))("ngClass", space_r3.classes);
+    \u0275\u0275attribute("r", space_r3.radius - ctx_r3.STROKE_WIDTH)("cx", space_r3.cx)("cy", space_r3.cy);
   }
 }
-function PylosComponent_For_8_For_2_For_2_Conditional_1_Conditional_2_Conditional_0_Template(rf, ctx) {
+function PylosComponent_For_8_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    const _r8 = \u0275\u0275getCurrentView();
+    const _r5 = \u0275\u0275getCurrentView();
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "rect", 7);
-    \u0275\u0275listener("click", function PylosComponent_For_8_For_2_For_2_Conditional_1_Conditional_2_Conditional_0_Template_rect_click_0_listener() {
-      \u0275\u0275restoreView(_r8);
-      const x_r5 = \u0275\u0275nextContext(3).$implicit;
-      const y_r6 = \u0275\u0275nextContext().$implicit;
-      const z_r7 = \u0275\u0275nextContext().$implicit;
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.onDrop(x_r5, y_r6, z_r7));
+    \u0275\u0275elementStart(0, "rect", 8);
+    \u0275\u0275listener("click", function PylosComponent_For_8_Conditional_1_Template_rect_click_0_listener() {
+      \u0275\u0275restoreView(_r5);
+      const space_r3 = \u0275\u0275nextContext().$implicit;
+      const ctx_r3 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r3.onDrop(space_r3.coord.x, space_r3.coord.y, space_r3.coord.z));
     });
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const x_r5 = \u0275\u0275nextContext(3).$implicit;
-    const y_r6 = \u0275\u0275nextContext().$implicit;
-    const z_r7 = \u0275\u0275nextContext().$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275property("id", \u0275\u0275interpolate3("drop-", x_r5, "-", y_r6, "-", z_r7))("ngClass", ctx_r2.getSquareClasses(x_r5, y_r6, z_r7));
-    \u0275\u0275attribute("width", ctx_r2.getPieceRadius(z_r7) * 2)("height", ctx_r2.getPieceRadius(z_r7) * 2)("x", ctx_r2.getPieceCx(x_r5, y_r6, z_r7) - ctx_r2.getPieceRadius(z_r7))("y", ctx_r2.getPieceCy(x_r5, y_r6, z_r7) - ctx_r2.getPieceRadius(z_r7));
-  }
-}
-function PylosComponent_For_8_For_2_For_2_Conditional_1_Conditional_2_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, PylosComponent_For_8_For_2_For_2_Conditional_1_Conditional_2_Conditional_0_Template, 1, 9, "rect", 6);
-  }
-  if (rf & 2) {
-    const x_r5 = \u0275\u0275nextContext(2).$implicit;
-    const y_r6 = \u0275\u0275nextContext().$implicit;
-    const z_r7 = \u0275\u0275nextContext().$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275conditional(ctx_r2.mustDisplayLandingCoord(x_r5, y_r6, z_r7) ? 0 : -1);
-  }
-}
-function PylosComponent_For_8_For_2_For_2_Conditional_1_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275namespaceSVG();
-    \u0275\u0275elementContainerStart(0);
-    \u0275\u0275conditionalCreate(1, PylosComponent_For_8_For_2_For_2_Conditional_1_Conditional_1_Template, 1, 8, "circle", 6)(2, PylosComponent_For_8_For_2_For_2_Conditional_1_Conditional_2_Template, 1, 1);
-    \u0275\u0275elementContainerEnd();
-  }
-  if (rf & 2) {
-    const x_r5 = \u0275\u0275nextContext().$implicit;
-    const y_r6 = \u0275\u0275nextContext().$implicit;
-    const z_r7 = \u0275\u0275nextContext().$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r2.isOccupied(x_r5, y_r6, z_r7) ? 1 : 2);
-  }
-}
-function PylosComponent_For_8_For_2_For_2_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "g");
-    \u0275\u0275conditionalCreate(1, PylosComponent_For_8_For_2_For_2_Conditional_1_Template, 3, 1, "ng-container");
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const x_r5 = ctx.$implicit;
-    const y_r6 = \u0275\u0275nextContext().$implicit;
-    const z_r7 = \u0275\u0275nextContext().$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r2.mustDraw(x_r5, y_r6, z_r7) ? 1 : -1);
-  }
-}
-function PylosComponent_For_8_For_2_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "g");
-    \u0275\u0275repeaterCreate(1, PylosComponent_For_8_For_2_For_2_Template, 2, 1, "g", null, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const z_r7 = \u0275\u0275nextContext().$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275advance();
-    \u0275\u0275repeater(ctx_r2.getLevelRange(z_r7));
+    const space_r3 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275property("id", \u0275\u0275interpolate3("drop-", space_r3.coord.x, "-", space_r3.coord.y, "-", space_r3.coord.z))("ngClass", space_r3.classes);
+    \u0275\u0275attribute("width", space_r3.radius * 2)("height", space_r3.radius * 2)("x", space_r3.cx - space_r3.radius)("y", space_r3.cy - space_r3.radius);
   }
 }
 function PylosComponent_For_8_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "g");
-    \u0275\u0275repeaterCreate(1, PylosComponent_For_8_For_2_Template, 3, 0, "g", null, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(0, PylosComponent_For_8_Conditional_0_Template, 1, 8, "circle", 3)(1, PylosComponent_For_8_Conditional_1_Template, 1, 9, "rect", 3);
   }
   if (rf & 2) {
-    const z_r7 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275advance();
-    \u0275\u0275repeater(ctx_r2.getLevelRange(z_r7));
-  }
-}
-function PylosComponent_Conditional_9_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275namespaceSVG();
-    \u0275\u0275element(0, "rect", 3);
-  }
-  if (rf & 2) {
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275property("id", \u0275\u0275interpolate3("highCapture-", ctx_r2.highCapture.get().x, "-", ctx_r2.highCapture.get().y, "-", ctx_r2.highCapture.get().z));
-    \u0275\u0275attribute("width", ctx_r2.getPieceRadius(ctx_r2.highCapture.get().z) * 2)("height", ctx_r2.getPieceRadius(ctx_r2.highCapture.get().z) * 2)("x", ctx_r2.getPieceCxByCoord(ctx_r2.highCapture.get()) - ctx_r2.getPieceRadius(ctx_r2.highCapture.get().z))("y", ctx_r2.getPieceCyByCoord(ctx_r2.highCapture.get()) - ctx_r2.getPieceRadius(ctx_r2.highCapture.get().z));
+    const space_r3 = ctx.$implicit;
+    \u0275\u0275conditional(space_r3.kind === "piece" ? 0 : 1);
   }
 }
 function PylosComponent_Conditional_10_Template(rf, ctx) {
   if (rf & 1) {
-    const _r9 = \u0275\u0275getCurrentView();
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "g", 8);
-    \u0275\u0275listener("click", function PylosComponent_Conditional_10_Template_g_click_0_listener() {
-      \u0275\u0275restoreView(_r9);
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.validateCapture());
-    });
-    \u0275\u0275element(1, "circle", 9)(2, "polygon", 10);
-    \u0275\u0275elementEnd();
+    \u0275\u0275element(0, "rect", 5);
   }
   if (rf & 2) {
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275attribute("transform", ctx_r2.getTranslationAtXY(4, 4));
-    \u0275\u0275advance();
-    \u0275\u0275property("ngClass", ctx_r2.getCaptureValidationButtonClasses());
-    \u0275\u0275attribute("cx", ctx_r2.STROKE_WIDTH / 2)("cy", ctx_r2.STROKE_WIDTH / 2)("r", ctx_r2.SPACE_SIZE / 2);
+    \u0275\u0275nextContext();
+    const highCapture_r6 = \u0275\u0275readContextLet(9);
+    const capture_r7 = highCapture_r6.get();
+    \u0275\u0275property("id", capture_r7.id);
+    \u0275\u0275attribute("width", capture_r7.radius * 2)("height", capture_r7.radius * 2)("x", capture_r7.x)("y", capture_r7.y);
   }
 }
-function PylosComponent_For_12_Template(rf, ctx) {
+function PylosComponent_Conditional_11_Template(rf, ctx) {
   if (rf & 1) {
-    const _r10 = \u0275\u0275getCurrentView();
+    const _r8 = \u0275\u0275getCurrentView();
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "g", 11);
-    \u0275\u0275listener("click", function PylosComponent_For_12_Template_g_click_0_listener() {
-      const capturable_r11 = \u0275\u0275restoreView(_r10).$implicit;
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.onPieceClick(capturable_r11.x, capturable_r11.y, capturable_r11.z));
+    \u0275\u0275elementStart(0, "g", 9);
+    \u0275\u0275listener("click", function PylosComponent_Conditional_11_Template_g_click_0_listener() {
+      \u0275\u0275restoreView(_r8);
+      const ctx_r3 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r3.validateCapture());
     });
-    \u0275\u0275element(1, "line", 12)(2, "line", 12);
+    \u0275\u0275element(1, "circle", 10)(2, "polygon", 11);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const capturable_r11 = ctx.$implicit;
-    const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275property("id", \u0275\u0275interpolate3("capturable-", capturable_r11.x, "-", capturable_r11.y, "-", capturable_r11.z));
-    \u0275\u0275attribute("transform", ctx_r2.getSVGTranslation(ctx_r2.getPieceCxByCoord(capturable_r11), ctx_r2.getPieceCyByCoord(capturable_r11)));
+    const ctx_r3 = \u0275\u0275nextContext();
+    \u0275\u0275attribute("transform", ctx_r3.captureValidationTranslation);
     \u0275\u0275advance();
-    \u0275\u0275attribute("x1", -0.25 * ctx_r2.getPieceRadius(capturable_r11.z))("y1", -0.25 * ctx_r2.getPieceRadius(capturable_r11.z))("x2", 0.25 * ctx_r2.getPieceRadius(capturable_r11.z))("y2", 0.25 * ctx_r2.getPieceRadius(capturable_r11.z));
+    \u0275\u0275property("ngClass", ctx_r3.captureValidationButtonClasses());
+    \u0275\u0275attribute("cx", ctx_r3.STROKE_WIDTH / 2)("cy", ctx_r3.STROKE_WIDTH / 2)("r", ctx_r3.SPACE_SIZE / 2);
+  }
+}
+function PylosComponent_For_13_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r9 = \u0275\u0275getCurrentView();
+    \u0275\u0275namespaceSVG();
+    \u0275\u0275elementStart(0, "g", 12);
+    \u0275\u0275listener("click", function PylosComponent_For_13_Template_g_click_0_listener() {
+      const capturable_r10 = \u0275\u0275restoreView(_r9).$implicit;
+      const ctx_r3 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r3.onPieceClick(capturable_r10.coord.x, capturable_r10.coord.y, capturable_r10.coord.z));
+    });
+    \u0275\u0275element(1, "line", 13)(2, "line", 13);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const capturable_r10 = ctx.$implicit;
+    \u0275\u0275property("id", capturable_r10.id);
+    \u0275\u0275attribute("transform", capturable_r10.transform);
     \u0275\u0275advance();
-    \u0275\u0275attribute("x1", 0.25 * ctx_r2.getPieceRadius(capturable_r11.z))("y1", -0.25 * ctx_r2.getPieceRadius(capturable_r11.z))("x2", -0.25 * ctx_r2.getPieceRadius(capturable_r11.z))("y2", 0.25 * ctx_r2.getPieceRadius(capturable_r11.z));
+    \u0275\u0275attribute("x1", -0.25 * capturable_r10.radius)("y1", -0.25 * capturable_r10.radius)("x2", 0.25 * capturable_r10.radius)("y2", 0.25 * capturable_r10.radius);
+    \u0275\u0275advance();
+    \u0275\u0275attribute("x1", 0.25 * capturable_r10.radius)("y1", -0.25 * capturable_r10.radius)("x2", -0.25 * capturable_r10.radius)("y2", 0.25 * capturable_r10.radius);
   }
 }
 var PylosComponent = class _PylosComponent extends GameComponent {
@@ -35833,23 +35746,197 @@ var PylosComponent = class _PylosComponent extends GameComponent {
   boardWidth = 4 * this.SPACE_SIZE + this.STROKE_WIDTH;
   pieceRowHeight = this.SPACE_SIZE / 2;
   boardHeight = this.boardWidth + 2 * this.pieceRowHeight;
+  boardTranslation = this.getSVGTranslation(this.STROKE_WIDTH / 2, this.STROKE_WIDTH / 2 + this.pieceRowHeight);
+  captureValidationTranslation = this.getTranslationAtXY(4, 4);
+  boardRotation = computed(
+    () => this.getRotationAround(this.boardWidth / 2, this.boardHeight / 2),
+    ...ngDevMode ? [{ debugName: "boardRotation" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
   computeViewBox() {
     return new ViewBox(0, 0, this.boardWidth, this.boardHeight);
   }
-  constructedState;
-  lastLandingCoord = MGPOptional.empty();
-  lastStartingCoord = MGPOptional.empty();
-  lastFirstCapture = MGPOptional.empty();
-  lastSecondCapture = MGPOptional.empty();
-  highCapture = MGPOptional.empty();
-  capturables = new Set2();
-  chosenStartingCoord = MGPOptional.empty();
-  chosenLandingCoord = MGPOptional.empty();
-  chosenFirstCapture = MGPOptional.empty();
-  chosenSecondCapture = MGPOptional.empty();
-  captured = [];
-  lastMoved = [];
-  remainingPieces = PlayerNumberMap.of(15, 15);
+  displayedLastMove = signal(
+    MGPOptional.empty(),
+    ...ngDevMode ? [{ debugName: "displayedLastMove" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  moveAttempt = signal(
+    this.createIdleMoveAttempt(),
+    ...ngDevMode ? [{ debugName: "moveAttempt" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  capturables = computed(
+    () => {
+      const moveAttempt = this.moveAttempt();
+      if (moveAttempt.phase === "capturing") {
+        return moveAttempt.constructedState.getFreeToMoves();
+      }
+      return new Set2();
+    },
+    ...ngDevMode ? [{ debugName: "capturables" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  captured = computed(
+    () => {
+      const displayedLastMove = this.displayedLastMove();
+      if (displayedLastMove.isAbsent()) {
+        return [];
+      }
+      const move = displayedLastMove.get();
+      const captures = [];
+      if (move.firstCapture.isPresent()) {
+        captures.push(move.firstCapture.get());
+      }
+      if (move.secondCapture.isPresent()) {
+        captures.push(move.secondCapture.get());
+      }
+      return captures;
+    },
+    ...ngDevMode ? [{ debugName: "captured" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  lastMoved = computed(
+    () => {
+      const displayedLastMove = this.displayedLastMove();
+      if (displayedLastMove.isAbsent()) {
+        return [];
+      }
+      const move = displayedLastMove.get();
+      if (move.startingCoord.isPresent()) {
+        return [move.landingCoord, move.startingCoord.get()];
+      }
+      return [move.landingCoord];
+    },
+    ...ngDevMode ? [{ debugName: "lastMoved" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  remainingPieces = signal(
+    PlayerNumberMap.of(PylosRules.PIECES_PER_PLAYER, PylosRules.PIECES_PER_PLAYER),
+    ...ngDevMode ? [{ debugName: "remainingPieces" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  sidePieces = computed(
+    () => {
+      const remainingPieces = this.remainingPieces();
+      const pieces = [];
+      for (const player of Player.PLAYERS) {
+        const numberOfPieces = remainingPieces.get(player);
+        for (let index = 0; index < numberOfPieces; index++) {
+          pieces.push({
+            id: `piece-${player.toString()}-${index}`,
+            cx: this.SPACE_SIZE / 4 + (this.boardWidth - this.SPACE_SIZE / 4) * (index / PylosRules.PIECES_PER_PLAYER),
+            cy: this.getPiecesCyForPlayer(player),
+            radius: this.SPACE_SIZE / 4 - this.STROKE_WIDTH,
+            playerClass: this.getPlayerClass(player)
+          });
+        }
+      }
+      return pieces;
+    },
+    ...ngDevMode ? [{ debugName: "sidePieces" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  spaces = computed(
+    () => {
+      const spaces = [];
+      for (let z = 0; z < 3; z++) {
+        for (const y of PylosState.getLevelRange(z)) {
+          for (const x2 of PylosState.getLevelRange(z)) {
+            const coord = new PylosCoord(x2, y, z);
+            if (this.mustDraw(coord) === false) {
+              continue;
+            }
+            if (this.isOccupied(coord)) {
+              spaces.push(this.createRenderedSpace(coord, "piece", this.getPieceClasses(coord)));
+            } else if (this.mustDisplayLandingCoord(coord)) {
+              spaces.push(this.createRenderedSpace(coord, "landing", this.getSquareClasses(coord)));
+            }
+          }
+        }
+      }
+      return spaces;
+    },
+    ...ngDevMode ? [{ debugName: "spaces" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  highCaptureMarker = computed(
+    () => {
+      const displayedLastMove = this.displayedLastMove();
+      if (displayedLastMove.isAbsent()) {
+        return MGPOptional.empty();
+      }
+      const firstCapture = displayedLastMove.get().firstCapture;
+      if (firstCapture.isAbsent() || this.mustDrawCapturedCoord(firstCapture.get())) {
+        return MGPOptional.empty();
+      }
+      const coord = firstCapture.get();
+      const radius = this.getPieceRadius(coord.z);
+      return MGPOptional.of({
+        id: `highCapture-${coord.x}-${coord.y}-${coord.z}`,
+        radius,
+        x: this.getPieceCx(coord.x, coord.z) - radius,
+        y: this.getPieceCy(coord.y, coord.z) - radius
+      });
+    },
+    ...ngDevMode ? [{ debugName: "highCaptureMarker" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  captureValidationVisible = computed(
+    () => this.moveAttempt().phase === "capturing",
+    ...ngDevMode ? [{ debugName: "captureValidationVisible" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  captureValidationButtonClasses = computed(
+    () => {
+      const moveAttempt = this.moveAttempt();
+      if (moveAttempt.phase === "capturing" && moveAttempt.captures.length > 0) {
+        return "";
+      }
+      return "semi-transparent";
+    },
+    ...ngDevMode ? [{ debugName: "captureValidationButtonClasses" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
+  capturableMarkers = computed(
+    () => this.capturables().toList().map((coord) => {
+      const radius = this.getPieceRadius(coord.z);
+      return {
+        coord,
+        id: `capturable-${coord.x}-${coord.y}-${coord.z}`,
+        radius,
+        transform: this.getSVGTranslation(this.getPieceCx(coord.x, coord.z), this.getPieceCy(coord.y, coord.z))
+      };
+    }),
+    ...ngDevMode ? [{ debugName: "capturableMarkers" }] : (
+      /* istanbul ignore next */
+      []
+    )
+  );
   constructor() {
     super("Pylos");
     this.aiConfig = {
@@ -35875,12 +35962,9 @@ var PylosComponent = class _PylosComponent extends GameComponent {
       return this.boardWidth + 1.5 * this.pieceRowHeight;
     }
   }
-  getLevelRange(z) {
-    return PylosState.getLevelRange(z);
-  }
-  mustDraw(x2, y, z) {
-    const coord = new PylosCoord(x2, y, z);
-    if (this.constructedState.getPieceAt(coord).isPlayer()) {
+  mustDraw(coord) {
+    const moveAttempt = this.moveAttempt();
+    if (moveAttempt.constructedState.getPieceAt(coord).isPlayer()) {
       return true;
     }
     if (this.justClimbed(coord)) {
@@ -35889,10 +35973,11 @@ var PylosComponent = class _PylosComponent extends GameComponent {
     if (this.isCaptured(coord)) {
       return true;
     }
-    return this.chosenLandingCoord.isAbsent() && this.constructedState.isLandable(coord);
+    return moveAttempt.phase !== "capturing" && moveAttempt.constructedState.isLandable(coord);
   }
   isCaptured(coord) {
-    return this.chosenFirstCapture.equalsValue(coord) || this.chosenSecondCapture.equalsValue(coord);
+    const moveAttempt = this.moveAttempt();
+    return moveAttempt.phase === "capturing" && moveAttempt.captures.some((capture) => capture.equals(coord));
   }
   onPieceClick(x2, y, z) {
     return __async(this, null, function* () {
@@ -35902,124 +35987,103 @@ var PylosComponent = class _PylosComponent extends GameComponent {
       if (pieceBelongToOpponent) {
         return this.cancelMove(RulesFailure.MUST_CHOOSE_OWN_PIECE_NOT_OPPONENT());
       }
-      if (this.chosenStartingCoord.equalsValue(coord)) {
+      const moveAttempt = this.moveAttempt();
+      if (moveAttempt.phase === "climbing" && moveAttempt.climbingCoord.equals(coord)) {
         return this.cancelMove();
       }
-      if (this.chosenLandingCoord.isPresent()) {
-        if (this.isSupporting(coord, this.constructedState)) {
+      if (moveAttempt.phase === "capturing") {
+        if (moveAttempt.constructedState.isSupporting(coord)) {
           return this.cancelMove(PylosFailure.CANNOT_MOVE_SUPPORTING_PIECE());
         }
-        return this.onCaptureClick(coord);
+        return this.onCaptureClick(coord, moveAttempt);
       } else {
-        if (this.isSupporting(coord, this.state())) {
+        if (this.state().isSupporting(coord)) {
           return this.cancelMove(PylosFailure.CANNOT_MOVE_SUPPORTING_PIECE());
         }
         return this.onClimbClick(coord);
       }
     });
   }
-  isSupporting(clickedCoord, state) {
-    return state.isSupporting(clickedCoord);
-  }
   onClimbClick(clickedCoord) {
     return __async(this, null, function* () {
-      this.chosenStartingCoord = MGPOptional.of(clickedCoord);
-      this.constructedState = this.constructedState.removePieceAt(clickedCoord);
+      this.moveAttempt.set({
+        phase: "climbing",
+        climbingCoord: clickedCoord,
+        constructedState: this.state().removePieceAt(clickedCoord)
+      });
       return MGPValidation.SUCCESS;
     });
   }
-  onCaptureClick(clickedCoord) {
+  onCaptureClick(clickedCoord, moveAttempt) {
     return __async(this, null, function* () {
-      if (this.chosenFirstCapture.equalsValue(clickedCoord)) {
-        this.chosenFirstCapture = MGPOptional.empty();
-        this.constructedState = this.constructedState.dropCurrentPlayersPieceAt(clickedCoord);
-        this.updateCapturableList();
+      const captureIndex = moveAttempt.captures.findIndex((capture) => capture.equals(clickedCoord));
+      if (captureIndex !== -1) {
+        this.moveAttempt.set(__spreadProps(__spreadValues({}, moveAttempt), {
+          constructedState: moveAttempt.constructedState.dropCurrentPlayersPieceAt(clickedCoord),
+          captures: moveAttempt.captures.filter((_capture, index) => index !== captureIndex)
+        }));
         return MGPValidation.SUCCESS;
       }
-      if (this.chosenSecondCapture.equalsValue(clickedCoord)) {
-        this.chosenSecondCapture = MGPOptional.empty();
-        this.constructedState = this.constructedState.dropCurrentPlayersPieceAt(clickedCoord);
-        this.updateCapturableList();
-        return MGPValidation.SUCCESS;
-      }
-      if (this.chosenFirstCapture.isAbsent()) {
-        this.chosenFirstCapture = MGPOptional.of(clickedCoord);
-        this.constructedState = this.constructedState.removePieceAt(clickedCoord);
-        this.updateCapturableList();
-        return MGPValidation.SUCCESS;
-      }
-      if (this.chosenSecondCapture.isAbsent()) {
-        this.chosenSecondCapture = MGPOptional.of(clickedCoord);
-        this.constructedState = this.constructedState.removePieceAt(clickedCoord);
-        this.updateCapturableList();
+      if (moveAttempt.captures.length < 2) {
+        this.moveAttempt.set(__spreadProps(__spreadValues({}, moveAttempt), {
+          constructedState: moveAttempt.constructedState.removePieceAt(clickedCoord),
+          captures: [...moveAttempt.captures, clickedCoord]
+        }));
         return MGPValidation.SUCCESS;
       }
       return this.cancelMove(PylosMoveFailure.MUST_CAPTURE_MAXIMUM_TWO_PIECES());
     });
   }
-  updateCapturableList() {
-    this.capturables = this.constructedState.getFreeToMoves();
-  }
-  getCaptureValidationButtonClasses() {
-    if (this.chosenFirstCapture.isPresent() || this.chosenSecondCapture.isPresent()) {
-      return "";
-    } else {
-      return "semi-transparent";
-    }
-  }
   validateCapture() {
     return __async(this, null, function* () {
-      if (this.chosenFirstCapture.isAbsent() && this.chosenSecondCapture.isAbsent()) {
+      const moveAttempt = this.moveAttempt();
+      if (moveAttempt.phase !== "capturing" || moveAttempt.captures.length === 0) {
         return MGPValidation.SUCCESS;
       }
-      if (this.chosenFirstCapture.isPresent() && this.chosenSecondCapture.isAbsent()) {
-        return this.concludeMoveWithCapture([this.chosenFirstCapture.get()]);
-      }
-      if (this.chosenFirstCapture.isAbsent() && this.chosenSecondCapture.isPresent()) {
-        return this.concludeMoveWithCapture([this.chosenSecondCapture.get()]);
-      }
-      return this.concludeMoveWithCapture([this.chosenFirstCapture.get(), this.chosenSecondCapture.get()]);
+      return this.concludeMoveWithCapture(moveAttempt);
     });
   }
-  concludeMoveWithCapture(captures) {
+  concludeMoveWithCapture(moveAttempt) {
     return __async(this, null, function* () {
-      if (this.chosenStartingCoord.isAbsent()) {
-        const move = PylosMove.ofDrop(this.chosenLandingCoord.get(), captures);
+      if (moveAttempt.startingCoord.isAbsent()) {
+        const move = PylosMove.ofDrop(moveAttempt.landingCoord, [...moveAttempt.captures]);
         return this.chooseMove(move);
       } else {
-        const move = PylosMove.ofClimb(this.chosenStartingCoord.get(), this.chosenLandingCoord.get(), captures);
+        const move = PylosMove.ofClimb(moveAttempt.startingCoord.get(), moveAttempt.landingCoord, [...moveAttempt.captures]);
         return this.chooseMove(move);
       }
     });
   }
   cancelMoveAttempt() {
-    this.constructedState = this.state();
-    this.chosenStartingCoord = MGPOptional.empty();
-    this.chosenLandingCoord = MGPOptional.empty();
-    this.chosenFirstCapture = MGPOptional.empty();
-    this.chosenSecondCapture = MGPOptional.empty();
-    this.capturables = new Set2();
+    this.moveAttempt.set(this.createIdleMoveAttempt());
   }
   onDrop(x2, y, z) {
     return __async(this, null, function* () {
       const coord = new PylosCoord(x2, y, z);
-      if (PylosRules.canCapture(this.constructedState, coord)) {
-        this.chosenLandingCoord = MGPOptional.of(coord);
-        this.constructedState = this.constructedState.dropCurrentPlayersPieceAt(coord);
-        this.updateCapturableList();
+      const moveAttempt = this.moveAttempt();
+      if (PylosRules.canCapture(moveAttempt.constructedState, coord)) {
+        this.moveAttempt.set({
+          phase: "capturing",
+          startingCoord: moveAttempt.phase === "climbing" ? MGPOptional.of(moveAttempt.climbingCoord) : MGPOptional.empty(),
+          landingCoord: coord,
+          constructedState: moveAttempt.constructedState.dropCurrentPlayersPieceAt(coord),
+          captures: []
+        });
         return MGPValidation.SUCCESS;
       } else {
-        this.chosenLandingCoord = MGPOptional.of(coord);
-        return this.concludeMoveWithCapture([]);
+        if (moveAttempt.phase === "climbing") {
+          const move = PylosMove.ofClimb(moveAttempt.climbingCoord, coord, []);
+          return this.chooseMove(move);
+        }
+        return this.chooseMove(PylosMove.ofDrop(coord, []));
       }
     });
   }
-  getSquareClasses(x2, y, z) {
-    const coord = new PylosCoord(x2, y, z);
-    if (this.captured.some((c) => c.equalsValue(coord))) {
+  getSquareClasses(coord) {
+    if (this.captured().some((c) => c.equals(coord))) {
       return ["captured-fill"];
     }
-    if (this.lastMoved.some((c) => c.equals(coord))) {
+    if (this.lastMoved().some((c) => c.equals(coord))) {
       return ["moved-fill"];
     }
     if (this.justClimbed(coord)) {
@@ -36028,43 +36092,51 @@ var PylosComponent = class _PylosComponent extends GameComponent {
     return [];
   }
   justClimbed(coord) {
-    return this.chosenLandingCoord.isPresent() && this.chosenStartingCoord.equalsValue(coord);
+    const moveAttempt = this.moveAttempt();
+    return moveAttempt.phase === "capturing" && moveAttempt.startingCoord.equalsValue(coord);
   }
   getPieceRadius(z) {
     return this.SPACE_SIZE * (0.45 + z * 0.025);
   }
-  getPieceCx(x2, _y, z) {
+  getPieceCx(x2, z) {
     const levelOffset = z * 0.5 * this.SPACE_SIZE;
     const localPieceCenter = this.SPACE_SIZE / 2;
     return localPieceCenter + levelOffset + x2 * this.SPACE_SIZE;
   }
-  getPieceCy(_x, y, z) {
+  getPieceCy(y, z) {
     const levelOffset = z * 0.5 * this.SPACE_SIZE;
     const localPieceCenter = this.SPACE_SIZE / 2;
     return localPieceCenter + levelOffset + y * this.SPACE_SIZE;
   }
-  getPieceCxByCoord(coord) {
-    return this.getPieceCx(coord.x, coord.y, coord.z);
+  createRenderedSpace(coord, kind, classes) {
+    return {
+      kind,
+      coord,
+      key: `${coord.x}-${coord.y}-${coord.z}`,
+      cx: this.getPieceCx(coord.x, coord.z),
+      cy: this.getPieceCy(coord.y, coord.z),
+      radius: this.getPieceRadius(coord.z),
+      classes
+    };
   }
-  getPieceCyByCoord(coord) {
-    return this.getPieceCy(coord.x, coord.y, coord.z);
-  }
-  isOccupied(x2, y, z) {
-    const coord = new PylosCoord(x2, y, z);
+  isOccupied(coord) {
     if (this.justClimbed(coord)) {
       return false;
     }
     const reallyOccupied = this.state().getPieceAt(coord).isPlayer();
-    const landingCoord = this.chosenLandingCoord.equalsValue(coord);
+    const moveAttempt = this.moveAttempt();
+    const landingCoord = moveAttempt.phase === "capturing" && moveAttempt.landingCoord.equals(coord);
     return reallyOccupied || landingCoord;
   }
-  getPieceClasses(x2, y, z) {
-    const c = new PylosCoord(x2, y, z);
+  getPieceClasses(c) {
     const classes = [this.getPieceFillClass(c)];
-    if (this.lastLandingCoord.equalsValue(c) || this.lastStartingCoord.equalsValue(c)) {
+    if (this.lastMoved().some((coord) => coord.equals(c))) {
       classes.push("last-move-stroke");
     }
-    if (this.chosenStartingCoord.equalsValue(c) || this.chosenLandingCoord.equalsValue(c)) {
+    const moveAttempt = this.moveAttempt();
+    const startingCoord = moveAttempt.phase === "climbing" && moveAttempt.climbingCoord.equals(c);
+    const landingCoord = moveAttempt.phase === "capturing" && moveAttempt.landingCoord.equals(c);
+    if (startingCoord || landingCoord) {
       classes.push("selected-stroke");
     }
     if (this.isCaptured(c)) {
@@ -36073,113 +36145,87 @@ var PylosComponent = class _PylosComponent extends GameComponent {
     return classes;
   }
   getPieceFillClass(c) {
-    if (this.chosenLandingCoord.equalsValue(c)) {
+    const moveAttempt = this.moveAttempt();
+    if (moveAttempt.phase === "capturing" && moveAttempt.landingCoord.equals(c)) {
       return this.getPlayerClass(this.state().getCurrentPlayer());
     }
     return this.getPlayerClass(this.state().getPieceAt(c));
   }
-  getPlayerSidePieces(player) {
-    const nPieces = this.remainingPieces.get(player);
-    const pieces = [];
-    for (let i2 = 0; i2 < nPieces; i2++) {
-      pieces.push(i2);
-    }
-    return pieces;
-  }
   updateBoard(_triggerAnimation) {
     return __async(this, null, function* () {
-      this.constructedState = this.state();
+      this.moveAttempt.set(this.createIdleMoveAttempt());
       const repartition = this.state().getPiecesRepartition();
-      this.remainingPieces = PlayerNumberMap.of(15 - repartition.get(Player.ZERO), 15 - repartition.get(Player.ONE));
-      this.updateScores();
+      this.remainingPieces.set(PlayerNumberMap.of(PylosRules.PIECES_PER_PLAYER - repartition.get(Player.ZERO), PylosRules.PIECES_PER_PLAYER - repartition.get(Player.ONE)));
+      this.scores = MGPOptional.of(this.remainingPieces());
     });
-  }
-  updateScores() {
-    this.scores = MGPOptional.of(this.remainingPieces);
   }
   getScoreName() {
     return ScoreName.REMAINING_PIECES;
   }
   showLastMove(move) {
     return __async(this, null, function* () {
-      this.lastStartingCoord = move.startingCoord;
-      this.lastLandingCoord = MGPOptional.of(move.landingCoord);
-      this.lastFirstCapture = move.firstCapture;
-      this.lastSecondCapture = move.secondCapture;
-      if (this.lastFirstCapture.isPresent() && this.mustDrawCoord(this.lastFirstCapture.get()) === false) {
-        this.highCapture = this.lastFirstCapture;
-      }
-      this.captured = [
-        move.firstCapture,
-        move.secondCapture
-      ];
-      this.lastMoved = [move.landingCoord];
-      if (move.startingCoord.isPresent()) {
-        this.lastMoved.push(move.startingCoord.get());
-      }
+      this.displayedLastMove.set(MGPOptional.of(move));
     });
   }
   hideLastMove() {
-    this.lastStartingCoord = MGPOptional.empty();
-    this.lastLandingCoord = MGPOptional.empty();
-    this.lastFirstCapture = MGPOptional.empty();
-    this.lastSecondCapture = MGPOptional.empty();
-    this.highCapture = MGPOptional.empty();
-    this.lastMoved = [];
-    this.captured = [];
+    this.displayedLastMove.set(MGPOptional.empty());
   }
-  mustDrawCoord(coord) {
-    const x2 = coord.x;
-    const y = coord.y;
-    const z = coord.z;
-    return this.mustDraw(x2, y, z);
+  mustDrawCapturedCoord(coord) {
+    const state = this.state();
+    return state.getPieceAt(coord).isPlayer() || state.isLandable(coord);
   }
-  mustDisplayLandingCoord(x2, y, z) {
-    if (this.chosenStartingCoord.isPresent()) {
-      if (this.chosenStartingCoord.equalsValue(new PylosCoord(x2, y, z))) {
-        return true;
-      }
-      const startingZ = this.chosenStartingCoord.get().z;
-      return startingZ < z;
+  mustDisplayLandingCoord(coord) {
+    const moveAttempt = this.moveAttempt();
+    if (moveAttempt.phase === "climbing") {
+      return moveAttempt.climbingCoord.z < coord.z;
     } else {
       return true;
     }
   }
+  createIdleMoveAttempt() {
+    return {
+      phase: "idle",
+      constructedState: this.state()
+    };
+  }
   static \u0275fac = function PylosComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _PylosComponent)();
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _PylosComponent, selectors: [["app-pylos"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 13, vars: 8, consts: [["boardInItself", ""], ["xmlns", "http://www.w3.org/2000/svg", "preserveAspectRatio", "xMidYMid meet", 1, "board"], ["x", "-3", "y", "-3", 1, "base", "mid-stroke"], [1, "base", "captured-fill", "mid-stroke", 3, "id"], ["id", "capture-validation"], [3, "id"], [1, "base", "mid-stroke", 3, "id", "ngClass"], [1, "base", "mid-stroke", 3, "click", "id", "ngClass"], ["id", "capture-validation", 3, "click"], ["fill", "red", 1, "base-no-fill", "mid-stroke", 3, "ngClass"], ["points", "-32.5,-2.5 -32.5,12.5 -10,35 -2.5,35 35,-21.25 25,-21.275 -5,25 -32.5,-2.5", "fill", "green", 1, "base-no-fill", "mid-stroke"], [3, "click", "id"], ["stroke-width", "8", "stroke", "red"]], template: function PylosComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _PylosComponent, selectors: [["app-pylos"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 14, vars: 8, consts: [["boardInItself", ""], ["xmlns", "http://www.w3.org/2000/svg", "preserveAspectRatio", "xMidYMid meet", 1, "board"], ["id", "reserve-pieces"], [1, "base", "mid-stroke", 3, "id", "ngClass"], ["x", "-3", "y", "-3", 1, "base", "mid-stroke"], [1, "base", "captured-fill", "mid-stroke", 3, "id"], ["id", "capture-validation"], [3, "id"], [1, "base", "mid-stroke", 3, "click", "id", "ngClass"], ["id", "capture-validation", 3, "click"], ["fill", "red", 1, "base-no-fill", "mid-stroke", 3, "ngClass"], ["points", "-32.5,-2.5 -32.5,12.5 -10,35 -2.5,35 35,-21.25 25,-21.275 -5,25 -32.5,-2.5", "fill", "green", 1, "base-no-fill", "mid-stroke"], [3, "click", "id"], ["stroke-width", "8", "stroke", "red"]], template: function PylosComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275namespaceSVG();
-      \u0275\u0275elementStart(0, "svg", 1)(1, "g");
-      \u0275\u0275repeaterCreate(2, PylosComponent_For_3_Template, 3, 0, "g", null, _forTrack024);
+      \u0275\u0275elementStart(0, "svg", 1)(1, "g", 2);
+      \u0275\u0275repeaterCreate(2, PylosComponent_For_3_Template, 1, 5, "circle", 3, _forTrack024);
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(4, "g", null, 0);
-      \u0275\u0275element(6, "rect", 2);
-      \u0275\u0275repeaterCreate(7, PylosComponent_For_8_Template, 3, 0, "g", null, \u0275\u0275repeaterTrackByIdentity);
-      \u0275\u0275conditionalCreate(9, PylosComponent_Conditional_9_Template, 1, 8, "rect", 3);
-      \u0275\u0275conditionalCreate(10, PylosComponent_Conditional_10_Template, 3, 5, "g", 4);
-      \u0275\u0275repeaterCreate(11, PylosComponent_For_12_Template, 3, 13, "g", 5, _forTrack115);
+      \u0275\u0275element(6, "rect", 4);
+      \u0275\u0275repeaterCreate(7, PylosComponent_For_8_Template, 2, 1, null, null, _forTrack115);
+      \u0275\u0275declareLet(9);
+      \u0275\u0275conditionalCreate(10, PylosComponent_Conditional_10_Template, 1, 5, "rect", 5);
+      \u0275\u0275conditionalCreate(11, PylosComponent_Conditional_11_Template, 3, 5, "g", 6);
+      \u0275\u0275repeaterCreate(12, PylosComponent_For_13_Template, 3, 10, "g", 7, _forTrack024);
       \u0275\u0275elementEnd()();
     }
     if (rf & 2) {
       \u0275\u0275attribute("viewBox", ctx.viewBoxString());
       \u0275\u0275advance();
-      \u0275\u0275attribute("transform", ctx.getRotationAround(ctx.boardWidth / 2, ctx.boardHeight / 2));
+      \u0275\u0275attribute("transform", ctx.boardRotation());
       \u0275\u0275advance();
-      \u0275\u0275repeater(ctx.Player.PLAYERS);
+      \u0275\u0275repeater(ctx.sidePieces());
       \u0275\u0275advance(2);
-      \u0275\u0275attribute("transform", ctx.getSVGTranslation(ctx.STROKE_WIDTH / 2, ctx.STROKE_WIDTH / 2 + ctx.pieceRowHeight));
+      \u0275\u0275attribute("transform", ctx.boardTranslation);
       \u0275\u0275advance(2);
       \u0275\u0275attribute("width", 4 * ctx.SPACE_SIZE + 6)("height", 4 * ctx.SPACE_SIZE + 6);
       \u0275\u0275advance();
-      \u0275\u0275repeater(\u0275\u0275pureFunction0(7, _c06));
+      \u0275\u0275repeater(ctx.spaces());
       \u0275\u0275advance(2);
-      \u0275\u0275conditional(ctx.highCapture.isPresent() ? 9 : -1);
+      const highCapture_r11 = \u0275\u0275storeLet(ctx.highCaptureMarker());
       \u0275\u0275advance();
-      \u0275\u0275conditional(ctx.chosenLandingCoord.isPresent() ? 10 : -1);
+      \u0275\u0275conditional(highCapture_r11.isPresent() ? 10 : -1);
       \u0275\u0275advance();
-      \u0275\u0275repeater(ctx.capturables);
+      \u0275\u0275conditional(ctx.captureValidationVisible() ? 11 : -1);
+      \u0275\u0275advance();
+      \u0275\u0275repeater(ctx.capturableMarkers());
     }
   }, dependencies: [NgClass], styles: ["\n.base[_ngcontent-%COMP%] {\n  stroke: var(--%NS%base-stroke);\n  stroke-width: 8;\n  fill: var(--%NS%spaces-fill);\n  stroke-linecap: butt;\n  stroke-linejoin: round;\n}\n.manual-stroke[_ngcontent-%COMP%] {\n  stroke-width: 0;\n}\n.base.manual-stroke[_ngcontent-%COMP%] {\n  fill: var(--%NS%base-stroke);\n}\n.base-no-stroke[_ngcontent-%COMP%] {\n  stroke: none;\n  stroke-width: 0;\n  fill: var(--%NS%base-stroke);\n}\n.base-no-fill[_ngcontent-%COMP%] {\n  stroke: var(--%NS%base-stroke);\n  stroke-width: 8;\n}\n.arrow[_ngcontent-%COMP%] {\n  stroke: var(--%NS%base-stroke);\n  stroke-width: 3;\n}\n.text[_ngcontent-%COMP%] {\n  fill: var(--%NS%base-stroke);\n}\n.white-background[_ngcontent-%COMP%] {\n  fill: white;\n}\n.background[_ngcontent-%COMP%] {\n  fill: var(--%NS%spaces-fill);\n}\n.transparent[_ngcontent-%COMP%] {\n  opacity: 0;\n}\n.background2[_ngcontent-%COMP%] {\n  fill: var(--%NS%alt-background-fill);\n}\n.background3[_ngcontent-%COMP%] {\n  fill: var(--%NS%alt-alt-background-fill);\n}\n.player0-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%player0);\n}\n.player0-alternate-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%player0-alternate);\n}\n.player0-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%player0);\n}\n.player1-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%player1);\n}\n.player1-alternate-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%player1-alternate);\n}\n.player1-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%player1);\n}\n.nonplayer-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%nonplayer);\n}\n.nonplayer-light-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%nonplayer-light);\n}\n.nonplayer-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%nonplayer);\n}\n.dashed-stroke[_ngcontent-%COMP%] {\n  stroke-dasharray: 2;\n}\n.pre-captured-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%pre-captured);\n}\n.captured-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%captured);\n}\n.captured-alternate-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%alt-captured);\n}\n.captured-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%captured);\n}\n.moved-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%moved);\n}\n.moved-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%moved);\n}\n.indicator[_ngcontent-%COMP%] {\n  fill: var(--%NS%indicator);\n  stroke: none;\n}\n.indicator-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%indicator);\n}\n.selectable-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%selectable);\n}\n.selectable[_ngcontent-%COMP%]    > .base-no-stroke[_ngcontent-%COMP%] {\n  fill: var(--%NS%selectable);\n}\n.last-move-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%last-move);\n}\n.last-move-stroke.manual-stroke[_ngcontent-%COMP%] {\n  fill: var(--%NS%last-move);\n}\n.last-move-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%last-move);\n}\n.victory-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%victory);\n}\n.victory-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%victory);\n}\n.victory-stroke.manual-stroke[_ngcontent-%COMP%] {\n  fill: var(--%NS%victory);\n}\n.defeat-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%defeat);\n}\n.defeat-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%defeat);\n}\n.selected-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%selected);\n}\n.selected-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%selected);\n}\n.clickable-stroke[_ngcontent-%COMP%] {\n  stroke: var(--%NS%clickable);\n}\n.clickable-stroke-hover[_ngcontent-%COMP%]:hover {\n  stroke: var(--%NS%clickable);\n}\n.capturable-stroke[_ngcontent-%COMP%] {\n  stroke-width: 2;\n  stroke: var(--%NS%capturable);\n}\n.capturable-fill[_ngcontent-%COMP%] {\n  fill: var(--%NS%capturable);\n}\n.capturable-stroke[_ngcontent-%COMP%]:hover {\n  stroke-width: 8;\n}\n.no-fill[_ngcontent-%COMP%] {\n  fill: none;\n}\n.no-stroke[_ngcontent-%COMP%] {\n  stroke: none;\n}\n.small-stroke[_ngcontent-%COMP%] {\n  stroke-width: 2;\n}\n.mid-small-stroke[_ngcontent-%COMP%] {\n  stroke-width: 3;\n}\n.mid-stroke[_ngcontent-%COMP%] {\n  stroke-width: 5;\n}\n.big-stroke[_ngcontent-%COMP%] {\n  stroke-width: 8;\n}\n.huge-stroke[_ngcontent-%COMP%] {\n  stroke-width: 12;\n}\n.semi-transparent[_ngcontent-%COMP%] {\n  opacity: 0.5;\n}\n.territory-opacity[_ngcontent-%COMP%] {\n  fill-opacity: 0.7;\n}\n.round[_ngcontent-%COMP%] {\n  stroke-linecap: round;\n}\n.text-giant[_ngcontent-%COMP%] {\n  fill: var(--%NS%base-stroke);\n  font: 3.7rem sans-serif;\n  stroke-width: 0.37rem;\n  dominant-baseline: central;\n}\n.text-big[_ngcontent-%COMP%] {\n  font: 50px sans-serif;\n}\n.backgrounded-text[_ngcontent-%COMP%] {\n  fill: var(--%NS%backgrounded-text-color);\n}\n.text-medium-plus[_ngcontent-%COMP%] {\n  font: 38px sans-serif;\n}\n.text-medium[_ngcontent-%COMP%] {\n  font: 35px sans-serif;\n}\n.text-small-plus[_ngcontent-%COMP%] {\n  font: 28px sans-serif;\n}\n.text-small[_ngcontent-%COMP%] {\n  font: 25px sans-serif;\n}\n.text-bold[_ngcontent-%COMP%] {\n  font-weight: bold;\n}\n.text-center[_ngcontent-%COMP%] {\n  text-anchor: middle;\n}\n.transform-origin-center[_ngcontent-%COMP%] {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n.black-fill[_ngcontent-%COMP%] {\n  fill: black;\n}\n.darker[_ngcontent-%COMP%] {\n  filter: brightness(80%);\n}\n.lighter[_ngcontent-%COMP%] {\n  filter: brightness(110%);\n}\nsvg[_ngcontent-%COMP%] {\n  max-height: calc(100vh - 15rem);\n}\n.click-delegator[_ngcontent-%COMP%] {\n  pointer-events: none;\n}\n/*# sourceMappingURL=game-component.css.map */"] });
 };
@@ -36195,11 +36241,100 @@ __decorate40([
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(PylosComponent, [{
     type: Component,
-    args: [{ changeDetection: ChangeDetectionStrategy.OnPush, selector: "app-pylos", imports: [NgClass], template: '<svg xmlns="http://www.w3.org/2000/svg"\n     class="board"\n     [attr.viewBox]="viewBoxString()"\n     preserveAspectRatio="xMidYMid meet">\n\n    <g [attr.transform]="getRotationAround(boardWidth / 2, boardHeight / 2)">\n        @for (player of Player.PLAYERS; track player.getValue()) {\n            <g>\n                @for (p of getPlayerSidePieces(player); track $index) {\n                    <circle id="piece-{{ player.toString() }}-{{ p }}"\n                            [attr.cx]="(SPACE_SIZE / 4) + ((boardWidth - (SPACE_SIZE / 4)) * (p / 15))"\n                            [attr.cy]="getPiecesCyForPlayer(player)"\n                            [attr.r]="(SPACE_SIZE / 4) - STROKE_WIDTH"\n                            [ngClass]="getPlayerClass(player)"\n                            class="base mid-stroke"/>\n                }\n            </g>\n        }\n    </g>\n\n    <g #boardInItself\n       [attr.transform]="getSVGTranslation(STROKE_WIDTH / 2, (STROKE_WIDTH / 2) + pieceRowHeight)">\n        <rect x="-3"\n              y="-3"\n              [attr.width]="(4 * SPACE_SIZE) + 6"\n              [attr.height]="(4 * SPACE_SIZE) + 6"\n              class="base mid-stroke"/>\n        @for (z of [0, 1, 2]; track z) {\n            <g>\n                @for (y of getLevelRange(z); track y) {\n                    <g>\n                        @for (x of getLevelRange(z); track x) {\n                            <g>\n                                @if (mustDraw(x, y, z)) {\n                                    <ng-container>\n                                        @if (isOccupied(x, y, z)) {\n                                            <circle id="piece-{{ x }}-{{ y }}-{{ z }}"\n                                                    (click)="onPieceClick(x, y, z)"\n                                                    [attr.r]="getPieceRadius(z) - STROKE_WIDTH"\n                                                    [attr.cx]="getPieceCx(x, y, z)"\n                                                    [attr.cy]="getPieceCy(x, y, z)"\n                                                    [ngClass]="getPieceClasses(x, y, z)"\n                                                    class="base mid-stroke"/>\n                                        } @else {\n                                            @if (mustDisplayLandingCoord(x, y, z)) {\n                                                <rect id="drop-{{ x }}-{{ y }}-{{ z }}"\n                                                      (click)="onDrop(x, y, z)"\n                                                      [attr.width]="getPieceRadius(z) * 2"\n                                                      [attr.height]="getPieceRadius(z) * 2"\n                                                      [attr.x]="getPieceCx(x, y, z) - getPieceRadius(z)"\n                                                      [attr.y]="getPieceCy(x, y, z) - getPieceRadius(z)"\n                                                      [ngClass]="getSquareClasses(x, y, z)"\n                                                      class="base mid-stroke"/>\n                                            }\n                                        }\n                                    </ng-container>\n                                }\n                            </g>\n                        }\n                    </g>\n                }\n            </g>\n        }\n        @if (highCapture.isPresent()) {\n            <rect id="highCapture-{{ highCapture.get().x }}-{{ highCapture.get().y }}-{{ highCapture.get().z }}"\n                  [attr.width]="getPieceRadius(highCapture.get().z) * 2"\n                  [attr.height]="getPieceRadius(highCapture.get().z) * 2"\n                  [attr.x]="getPieceCxByCoord(highCapture.get()) - getPieceRadius(highCapture.get().z)"\n                  [attr.y]="getPieceCyByCoord(highCapture.get()) - getPieceRadius(highCapture.get().z)"\n                  class="base captured-fill mid-stroke"/>\n        }\n        @if (chosenLandingCoord.isPresent()) {\n            <g id="capture-validation"\n               (click)="validateCapture()"\n               [attr.transform]="getTranslationAtXY(4, 4)">\n                <circle [attr.cx]="STROKE_WIDTH / 2"\n                        [attr.cy]="STROKE_WIDTH / 2"\n                        [attr.r]="SPACE_SIZE / 2"\n                        fill="red"\n                        class="base-no-fill mid-stroke"\n                        [ngClass]="getCaptureValidationButtonClasses()"/>\n                <polygon points="-32.5,-2.5 -32.5,12.5 -10,35 -2.5,35 35,-21.25 25,-21.275 -5,25 -32.5,-2.5"\n                         fill="green"\n                         class="base-no-fill mid-stroke"/>\n            </g>\n        }\n        @for (capturable of capturables; track capturable.toString()) {\n            <g (click)="onPieceClick(capturable.x, capturable.y, capturable.z)"\n               id="capturable-{{ capturable.x }}-{{ capturable.y }}-{{ capturable.z }}"\n               [attr.transform]="getSVGTranslation(getPieceCxByCoord(capturable), getPieceCyByCoord(capturable))">\n                <line [attr.x1]="-0.25 * getPieceRadius(capturable.z)"\n                      [attr.y1]="-0.25 * getPieceRadius(capturable.z)"\n                      [attr.x2]="+0.25 * getPieceRadius(capturable.z)"\n                      [attr.y2]="+0.25 * getPieceRadius(capturable.z)"\n                      stroke-width="8"\n                      stroke="red"/>\n                <line [attr.x1]="+0.25 * getPieceRadius(capturable.z)"\n                      [attr.y1]="-0.25 * getPieceRadius(capturable.z)"\n                      [attr.x2]="-0.25 * getPieceRadius(capturable.z)"\n                      [attr.y2]="+0.25 * getPieceRadius(capturable.z)"\n                      stroke-width="8"\n                      stroke="red"/>\n            </g>\n        }\n    </g>\n</svg>\n', styles: ["/* src/app/components/game-components/game-component/game-component.scss */\n.base {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n  fill: var(--spaces-fill);\n  stroke-linecap: butt;\n  stroke-linejoin: round;\n}\n.manual-stroke {\n  stroke-width: 0;\n}\n.base.manual-stroke {\n  fill: var(--base-stroke);\n}\n.base-no-stroke {\n  stroke: none;\n  stroke-width: 0;\n  fill: var(--base-stroke);\n}\n.base-no-fill {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n}\n.arrow {\n  stroke: var(--base-stroke);\n  stroke-width: 3;\n}\n.text {\n  fill: var(--base-stroke);\n}\n.white-background {\n  fill: white;\n}\n.background {\n  fill: var(--spaces-fill);\n}\n.transparent {\n  opacity: 0;\n}\n.background2 {\n  fill: var(--alt-background-fill);\n}\n.background3 {\n  fill: var(--alt-alt-background-fill);\n}\n.player0-fill {\n  fill: var(--player0);\n}\n.player0-alternate-fill {\n  fill: var(--player0-alternate);\n}\n.player0-stroke {\n  stroke: var(--player0);\n}\n.player1-fill {\n  fill: var(--player1);\n}\n.player1-alternate-fill {\n  fill: var(--player1-alternate);\n}\n.player1-stroke {\n  stroke: var(--player1);\n}\n.nonplayer-fill {\n  fill: var(--nonplayer);\n}\n.nonplayer-light-fill {\n  fill: var(--nonplayer-light);\n}\n.nonplayer-stroke {\n  stroke: var(--nonplayer);\n}\n.dashed-stroke {\n  stroke-dasharray: 2;\n}\n.pre-captured-fill {\n  fill: var(--pre-captured);\n}\n.captured-fill {\n  fill: var(--captured);\n}\n.captured-alternate-fill {\n  fill: var(--alt-captured);\n}\n.captured-stroke {\n  stroke: var(--captured);\n}\n.moved-fill {\n  fill: var(--moved);\n}\n.moved-stroke {\n  stroke: var(--moved);\n}\n.indicator {\n  fill: var(--indicator);\n  stroke: none;\n}\n.indicator-fill {\n  fill: var(--indicator);\n}\n.selectable-stroke {\n  stroke: var(--selectable);\n}\n.selectable > .base-no-stroke {\n  fill: var(--selectable);\n}\n.last-move-stroke {\n  stroke: var(--last-move);\n}\n.last-move-stroke.manual-stroke {\n  fill: var(--last-move);\n}\n.last-move-fill {\n  fill: var(--last-move);\n}\n.victory-fill {\n  fill: var(--victory);\n}\n.victory-stroke {\n  stroke: var(--victory);\n}\n.victory-stroke.manual-stroke {\n  fill: var(--victory);\n}\n.defeat-fill {\n  fill: var(--defeat);\n}\n.defeat-stroke {\n  stroke: var(--defeat);\n}\n.selected-fill {\n  fill: var(--selected);\n}\n.selected-stroke {\n  stroke: var(--selected);\n}\n.clickable-stroke {\n  stroke: var(--clickable);\n}\n.clickable-stroke-hover:hover {\n  stroke: var(--clickable);\n}\n.capturable-stroke {\n  stroke-width: 2;\n  stroke: var(--capturable);\n}\n.capturable-fill {\n  fill: var(--capturable);\n}\n.capturable-stroke:hover {\n  stroke-width: 8;\n}\n.no-fill {\n  fill: none;\n}\n.no-stroke {\n  stroke: none;\n}\n.small-stroke {\n  stroke-width: 2;\n}\n.mid-small-stroke {\n  stroke-width: 3;\n}\n.mid-stroke {\n  stroke-width: 5;\n}\n.big-stroke {\n  stroke-width: 8;\n}\n.huge-stroke {\n  stroke-width: 12;\n}\n.semi-transparent {\n  opacity: 0.5;\n}\n.territory-opacity {\n  fill-opacity: 0.7;\n}\n.round {\n  stroke-linecap: round;\n}\n.text-giant {\n  fill: var(--base-stroke);\n  font: 3.7rem sans-serif;\n  stroke-width: 0.37rem;\n  dominant-baseline: central;\n}\n.text-big {\n  font: 50px sans-serif;\n}\n.backgrounded-text {\n  fill: var(--backgrounded-text-color);\n}\n.text-medium-plus {\n  font: 38px sans-serif;\n}\n.text-medium {\n  font: 35px sans-serif;\n}\n.text-small-plus {\n  font: 28px sans-serif;\n}\n.text-small {\n  font: 25px sans-serif;\n}\n.text-bold {\n  font-weight: bold;\n}\n.text-center {\n  text-anchor: middle;\n}\n.transform-origin-center {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n.black-fill {\n  fill: black;\n}\n.darker {\n  filter: brightness(80%);\n}\n.lighter {\n  filter: brightness(110%);\n}\nsvg {\n  max-height: calc(100vh - 15rem);\n}\n.click-delegator {\n  pointer-events: none;\n}\n/*# sourceMappingURL=game-component.css.map */\n"] }]
+    args: [{ changeDetection: ChangeDetectionStrategy.OnPush, selector: "app-pylos", imports: [NgClass], template: `<svg xmlns="http://www.w3.org/2000/svg"
+     class="board"
+     [attr.viewBox]="viewBoxString()"
+     preserveAspectRatio="xMidYMid meet">
+
+    <g id="reserve-pieces"
+       [attr.transform]="boardRotation()">
+        @for (piece of sidePieces(); track piece.id) {
+            <circle [id]="piece.id"
+                    [attr.cx]="piece.cx"
+                    [attr.cy]="piece.cy"
+                    [attr.r]="piece.radius"
+                    [ngClass]="piece.playerClass"
+                    class="base mid-stroke"/>
+        }
+    </g>
+
+    <g #boardInItself
+       [attr.transform]="boardTranslation">
+        <rect x="-3"
+              y="-3"
+              [attr.width]="(4 * SPACE_SIZE) + 6"
+              [attr.height]="(4 * SPACE_SIZE) + 6"
+              class="base mid-stroke"/>
+        @for (space of spaces(); track space.key) {
+            @if (space.kind === 'piece') {
+                <circle id="piece-{{ space.coord.x }}-{{ space.coord.y }}-{{ space.coord.z }}"
+                        (click)="onPieceClick(space.coord.x, space.coord.y, space.coord.z)"
+                        [attr.r]="space.radius - STROKE_WIDTH"
+                        [attr.cx]="space.cx"
+                        [attr.cy]="space.cy"
+                        [ngClass]="space.classes"
+                        class="base mid-stroke"/>
+            } @else {
+                <rect id="drop-{{ space.coord.x }}-{{ space.coord.y }}-{{ space.coord.z }}"
+                      (click)="onDrop(space.coord.x, space.coord.y, space.coord.z)"
+                      [attr.width]="space.radius * 2"
+                      [attr.height]="space.radius * 2"
+                      [attr.x]="space.cx - space.radius"
+                      [attr.y]="space.cy - space.radius"
+                      [ngClass]="space.classes"
+                      class="base mid-stroke"/>
+            }
+        }
+        @let highCapture = highCaptureMarker();
+        @if (highCapture.isPresent()) {
+            @let capture = highCapture.get();
+            <rect [id]="capture.id"
+                  [attr.width]="capture.radius * 2"
+                  [attr.height]="capture.radius * 2"
+                  [attr.x]="capture.x"
+                  [attr.y]="capture.y"
+                  class="base captured-fill mid-stroke"/>
+        }
+        @if (captureValidationVisible()) {
+            <g id="capture-validation"
+               (click)="validateCapture()"
+               [attr.transform]="captureValidationTranslation">
+                <circle [attr.cx]="STROKE_WIDTH / 2"
+                        [attr.cy]="STROKE_WIDTH / 2"
+                        [attr.r]="SPACE_SIZE / 2"
+                        fill="red"
+                        class="base-no-fill mid-stroke"
+                        [ngClass]="captureValidationButtonClasses()"/>
+                <polygon points="-32.5,-2.5 -32.5,12.5 -10,35 -2.5,35 35,-21.25 25,-21.275 -5,25 -32.5,-2.5"
+                         fill="green"
+                         class="base-no-fill mid-stroke"/>
+            </g>
+        }
+        @for (capturable of capturableMarkers(); track capturable.id) {
+            <g (click)="onPieceClick(capturable.coord.x, capturable.coord.y, capturable.coord.z)"
+               [id]="capturable.id"
+               [attr.transform]="capturable.transform">
+                <line [attr.x1]="-0.25 * capturable.radius"
+                      [attr.y1]="-0.25 * capturable.radius"
+                      [attr.x2]="+0.25 * capturable.radius"
+                      [attr.y2]="+0.25 * capturable.radius"
+                      stroke-width="8"
+                      stroke="red"/>
+                <line [attr.x1]="+0.25 * capturable.radius"
+                      [attr.y1]="-0.25 * capturable.radius"
+                      [attr.x2]="-0.25 * capturable.radius"
+                      [attr.y2]="+0.25 * capturable.radius"
+                      stroke-width="8"
+                      stroke="red"/>
+            </g>
+        }
+    </g>
+</svg>
+`, styles: ["/* src/app/components/game-components/game-component/game-component.scss */\n.base {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n  fill: var(--spaces-fill);\n  stroke-linecap: butt;\n  stroke-linejoin: round;\n}\n.manual-stroke {\n  stroke-width: 0;\n}\n.base.manual-stroke {\n  fill: var(--base-stroke);\n}\n.base-no-stroke {\n  stroke: none;\n  stroke-width: 0;\n  fill: var(--base-stroke);\n}\n.base-no-fill {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n}\n.arrow {\n  stroke: var(--base-stroke);\n  stroke-width: 3;\n}\n.text {\n  fill: var(--base-stroke);\n}\n.white-background {\n  fill: white;\n}\n.background {\n  fill: var(--spaces-fill);\n}\n.transparent {\n  opacity: 0;\n}\n.background2 {\n  fill: var(--alt-background-fill);\n}\n.background3 {\n  fill: var(--alt-alt-background-fill);\n}\n.player0-fill {\n  fill: var(--player0);\n}\n.player0-alternate-fill {\n  fill: var(--player0-alternate);\n}\n.player0-stroke {\n  stroke: var(--player0);\n}\n.player1-fill {\n  fill: var(--player1);\n}\n.player1-alternate-fill {\n  fill: var(--player1-alternate);\n}\n.player1-stroke {\n  stroke: var(--player1);\n}\n.nonplayer-fill {\n  fill: var(--nonplayer);\n}\n.nonplayer-light-fill {\n  fill: var(--nonplayer-light);\n}\n.nonplayer-stroke {\n  stroke: var(--nonplayer);\n}\n.dashed-stroke {\n  stroke-dasharray: 2;\n}\n.pre-captured-fill {\n  fill: var(--pre-captured);\n}\n.captured-fill {\n  fill: var(--captured);\n}\n.captured-alternate-fill {\n  fill: var(--alt-captured);\n}\n.captured-stroke {\n  stroke: var(--captured);\n}\n.moved-fill {\n  fill: var(--moved);\n}\n.moved-stroke {\n  stroke: var(--moved);\n}\n.indicator {\n  fill: var(--indicator);\n  stroke: none;\n}\n.indicator-fill {\n  fill: var(--indicator);\n}\n.selectable-stroke {\n  stroke: var(--selectable);\n}\n.selectable > .base-no-stroke {\n  fill: var(--selectable);\n}\n.last-move-stroke {\n  stroke: var(--last-move);\n}\n.last-move-stroke.manual-stroke {\n  fill: var(--last-move);\n}\n.last-move-fill {\n  fill: var(--last-move);\n}\n.victory-fill {\n  fill: var(--victory);\n}\n.victory-stroke {\n  stroke: var(--victory);\n}\n.victory-stroke.manual-stroke {\n  fill: var(--victory);\n}\n.defeat-fill {\n  fill: var(--defeat);\n}\n.defeat-stroke {\n  stroke: var(--defeat);\n}\n.selected-fill {\n  fill: var(--selected);\n}\n.selected-stroke {\n  stroke: var(--selected);\n}\n.clickable-stroke {\n  stroke: var(--clickable);\n}\n.clickable-stroke-hover:hover {\n  stroke: var(--clickable);\n}\n.capturable-stroke {\n  stroke-width: 2;\n  stroke: var(--capturable);\n}\n.capturable-fill {\n  fill: var(--capturable);\n}\n.capturable-stroke:hover {\n  stroke-width: 8;\n}\n.no-fill {\n  fill: none;\n}\n.no-stroke {\n  stroke: none;\n}\n.small-stroke {\n  stroke-width: 2;\n}\n.mid-small-stroke {\n  stroke-width: 3;\n}\n.mid-stroke {\n  stroke-width: 5;\n}\n.big-stroke {\n  stroke-width: 8;\n}\n.huge-stroke {\n  stroke-width: 12;\n}\n.semi-transparent {\n  opacity: 0.5;\n}\n.territory-opacity {\n  fill-opacity: 0.7;\n}\n.round {\n  stroke-linecap: round;\n}\n.text-giant {\n  fill: var(--base-stroke);\n  font: 3.7rem sans-serif;\n  stroke-width: 0.37rem;\n  dominant-baseline: central;\n}\n.text-big {\n  font: 50px sans-serif;\n}\n.backgrounded-text {\n  fill: var(--backgrounded-text-color);\n}\n.text-medium-plus {\n  font: 38px sans-serif;\n}\n.text-medium {\n  font: 35px sans-serif;\n}\n.text-small-plus {\n  font: 28px sans-serif;\n}\n.text-small {\n  font: 25px sans-serif;\n}\n.text-bold {\n  font-weight: bold;\n}\n.text-center {\n  text-anchor: middle;\n}\n.transform-origin-center {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n.black-fill {\n  fill: black;\n}\n.darker {\n  filter: brightness(80%);\n}\n.lighter {\n  filter: brightness(110%);\n}\nsvg {\n  max-height: calc(100vh - 15rem);\n}\n.click-delegator {\n  pointer-events: none;\n}\n/*# sourceMappingURL=game-component.css.map */\n"] }]
   }], () => [], { onPieceClick: [], validateCapture: [], onDrop: [] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(PylosComponent, { className: "PylosComponent", filePath: "src/app/games/pylos/pylos.component.ts", lineNumber: 28 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(PylosComponent, { className: "PylosComponent", filePath: "src/app/games/pylos/pylos.component.ts", lineNumber: 81 });
 })();
 
 // src/app/games/quarto/QuartoTutorial.ts
@@ -41649,7 +41784,7 @@ var __decorate51 = function(decorators, target, key, desc) {
   else for (var i2 = decorators.length - 1; i2 >= 0; i2--) if (d2 = decorators[i2]) r2 = (c < 3 ? d2(r2) : c > 3 ? d2(target, key, r2) : d2(target, key)) || r2;
   return c > 3 && r2 && Object.defineProperty(target, key, r2), r2;
 };
-var _c07 = (a0) => [a0];
+var _c06 = (a0) => [a0];
 var _c12 = () => ["player0-fill"];
 function TrexoComponent_For_2_For_2_Template(rf, ctx) {
   if (rf & 1) {
@@ -41730,7 +41865,7 @@ function TrexoComponent_For_4_For_2_For_2_Conditional_2_Template(rf, ctx) {
     const \u0275$index_14_r8 = \u0275\u0275nextContext().$index;
     const \u0275$index_11_r11 = \u0275\u0275nextContext().$index;
     const ctx_r3 = \u0275\u0275nextContext();
-    \u0275\u0275property("id", \u0275\u0275interpolate3("dropped-piece-", \u0275$index_17_r7, "-", \u0275$index_14_r8, "-", \u0275$index_11_r11))("mode", ctx_r3.mode())("coord", ctx_r3.Coord3D.of(\u0275$index_17_r7, \u0275$index_14_r8, \u0275$index_11_r11))("pieceClasses", \u0275\u0275pureFunction1(8, _c07, ctx_r3.currentOpponentClass));
+    \u0275\u0275property("id", \u0275\u0275interpolate3("dropped-piece-", \u0275$index_17_r7, "-", \u0275$index_14_r8, "-", \u0275$index_11_r11))("mode", ctx_r3.mode())("coord", ctx_r3.Coord3D.of(\u0275$index_17_r7, \u0275$index_14_r8, \u0275$index_11_r11))("pieceClasses", \u0275\u0275pureFunction1(8, _c06, ctx_r3.currentOpponentClass));
     \u0275\u0275attribute("transform", ctx_r3.getTranslationAtXYZ(\u0275$index_17_r7, \u0275$index_14_r8, \u0275$index_11_r11 + 1));
   }
 }
@@ -41808,7 +41943,7 @@ function TrexoComponent_Conditional_8_Template(rf, ctx) {
   }
   if (rf & 2) {
     const ctx_r3 = \u0275\u0275nextContext();
-    \u0275\u0275property("mode", ctx_r3.TrexoComponent.modeMap["2D"])("coord", ctx_r3.Coord3D.of(12, 9, 0))("pieceClasses", \u0275\u0275pureFunction1(4, _c07, ctx_r3.currentPlayerClass));
+    \u0275\u0275property("mode", ctx_r3.TrexoComponent.modeMap["2D"])("coord", ctx_r3.Coord3D.of(12, 9, 0))("pieceClasses", \u0275\u0275pureFunction1(4, _c06, ctx_r3.currentPlayerClass));
     \u0275\u0275attribute("transform", ctx_r3.getTranslationAtXYZ(12, 9, 0));
   }
 }
@@ -42339,7 +42474,7 @@ var __decorate52 = function(decorators, target, key, desc) {
   else for (var i2 = decorators.length - 1; i2 >= 0; i2--) if (d2 = decorators[i2]) r2 = (c < 3 ? d2(r2) : c > 3 ? d2(target, key, r2) : d2(target, key)) || r2;
   return c > 3 && r2 && Object.defineProperty(target, key, r2), r2;
 };
-var _c08 = () => [];
+var _c07 = () => [];
 var _forTrack034 = ($index, $item) => $item.toString();
 var _forTrack119 = ($index, $item) => $item.getValue();
 function YinshComponent_For_2_For_2_Conditional_1_Conditional_3_Template(rf, ctx) {
@@ -42523,7 +42658,7 @@ function YinshComponent_For_9_Template(rf, ctx) {
     const ctx_r3 = \u0275\u0275nextContext();
     \u0275\u0275attribute("transform", ctx_r3.getRotationAround(532.5, 780, (ctx_r3.pointOfView().getValue() + 1) * 180));
     \u0275\u0275advance();
-    \u0275\u0275repeater(\u0275\u0275pureFunction0(1, _c08).constructor(ctx_r3.viewInfo.sideRings.get(player_r14)));
+    \u0275\u0275repeater(\u0275\u0275pureFunction0(1, _c07).constructor(ctx_r3.viewInfo.sideRings.get(player_r14)));
   }
 }
 var YinshComponent = class _YinshComponent extends HexagonalGameComponent {
@@ -43280,5 +43415,5 @@ export {
   BaseComponent,
   GameInfo
 };
-//# debugId=4feae05f-6de6-56a0-bcac-bc56f28c57cc
-//# sourceMappingURL=chunk-G3TK4PT3.js.map
+//# debugId=d137e13d-10ce-55a5-ab00-79c5f901172f
+//# sourceMappingURL=chunk-YEWM75GZ.js.map

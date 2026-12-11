@@ -1,6 +1,6 @@
 import {
   BaseWrapperComponent
-} from "./chunk-E7QADLXO.js";
+} from "./chunk-5HLYGS4V.js";
 import {
   FaIconComponent,
   faCog
@@ -768,4 +768,4 @@ export {
   ViewConfigComponent
 };
 //# debugId=1482e3d6-97c2-55ad-bafb-72c9fa64c7ff
-//# sourceMappingURL=chunk-CPTNGK3A.js.map
+//# sourceMappingURL=chunk-JR2POQTW.js.map
