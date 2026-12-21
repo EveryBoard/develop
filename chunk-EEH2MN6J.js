@@ -3,7 +3,7 @@ import {
 } from "./chunk-W6H7I7H6.js";
 import {
   CurrentGameService
-} from "./chunk-V6AODVTM.js";
+} from "./chunk-NYKLI2MX.js";
 import {
   MessageDisplayer
 } from "./chunk-DYZEBGFX.js";
@@ -65,4 +65,4 @@ export {
   OnlineGameSelectionComponent
 };
 //# debugId=3e3881e3-378a-5479-b418-d034fc3dfa28
-//# sourceMappingURL=chunk-54GPWH3D.js.map
+//# sourceMappingURL=chunk-EEH2MN6J.js.map

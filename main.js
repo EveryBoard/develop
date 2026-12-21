@@ -1,18 +1,18 @@
 import {
   ConfigRoomService
-} from "./chunk-3K6AS66Y.js";
+} from "./chunk-RMMCXAHJ.js";
 import {
   GameService
-} from "./chunk-2VLLD7KQ.js";
+} from "./chunk-ZM7LYLGU.js";
 import {
   ChatService
-} from "./chunk-SU3OTM3L.js";
+} from "./chunk-CX2RVM37.js";
 import {
   CurrentGameService
-} from "./chunk-V6AODVTM.js";
+} from "./chunk-NYKLI2MX.js";
 import {
   environment
-} from "./chunk-FGRG2VJO.js";
+} from "./chunk-Z6B3L46S.js";
 import {
   GameInfo,
   MessageDisplayer
@@ -44,7 +44,7 @@ import {
   initializeApp,
   serverTimestamp,
   terminate
-} from "./chunk-DRE327QR.js";
+} from "./chunk-SQPDQ2A6.js";
 import {
   LocaleUtils,
   MGPOptional,
@@ -1257,24 +1257,24 @@ var VerifiedAccountGuard = class _VerifiedAccountGuard extends AccountGuard {
 
 // src/app/app.routes.ts
 var routes = [
-  { path: "login", loadComponent: () => import("./login.component-QYMZQQL2.js").then((m) => m.LoginComponent) },
-  { path: "lobby", loadComponent: () => import("./lobby.component-6J2MY4OM.js").then((m) => m.LobbyComponent), canActivate: [VerifiedAccountGuard] },
+  { path: "login", loadComponent: () => import("./login.component-SB2RKIFL.js").then((m) => m.LoginComponent) },
+  { path: "lobby", loadComponent: () => import("./lobby.component-BTZGQVQY.js").then((m) => m.LobbyComponent), canActivate: [VerifiedAccountGuard] },
   { path: "account", loadComponent: () => import("./account.component-YJDUR5JS.js").then((m) => m.AccountComponent), canActivate: [VerifiedAccountGuard] },
   { path: "settings", loadComponent: () => import("./settings.component-3UDLEVZ6.js").then((m) => m.SettingsComponent) },
-  { path: "register", loadComponent: () => import("./register.component-NDJGINF2.js").then((m) => m.RegisterComponent), canActivate: [NotConnectedGuard] },
-  { path: "reset-password", loadComponent: () => import("./reset-password.component-C5KBF6FN.js").then((m) => m.ResetPasswordComponent) },
+  { path: "register", loadComponent: () => import("./register.component-DE6I2P3S.js").then((m) => m.RegisterComponent), canActivate: [NotConnectedGuard] },
+  { path: "reset-password", loadComponent: () => import("./reset-password.component-LXMEL5IB.js").then((m) => m.ResetPasswordComponent) },
   { path: "notFound/:message", loadComponent: () => import("./not-found.component-UZFGQYSL.js").then((m) => m.NotFoundComponent) },
   { path: "nextGameLoading", loadComponent: () => import("./next-game-loading.component-NK4NIVTX.js").then((m) => m.NextGameLoadingComponent), canActivate: [VerifiedAccountGuard] },
-  { path: "verify-account", loadComponent: () => import("./verify-account.component-5PQ7WBCD.js").then((m) => m.VerifyAccountComponent), canActivate: [ConnectedButNotVerifiedGuard] },
-  { path: "play", loadComponent: () => import("./online-game-selection.component-TN7FBP4E.js").then((m) => m.OnlineGameSelectionComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
-  { path: "play/:game", loadComponent: () => import("./online-game-creation.component-TKBHHHLG.js").then((m) => m.OnlineGameCreationComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
-  { path: "play/:game/:id", loadComponent: () => import("./online-game-wrapper.component-7J2WYKZY.js").then((m) => m.OnlineGameWrapperComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
+  { path: "verify-account", loadComponent: () => import("./verify-account.component-I744JPI5.js").then((m) => m.VerifyAccountComponent), canActivate: [ConnectedButNotVerifiedGuard] },
+  { path: "play", loadComponent: () => import("./online-game-selection.component-Q3CT3E66.js").then((m) => m.OnlineGameSelectionComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
+  { path: "play/:game", loadComponent: () => import("./online-game-creation.component-KNP7PENN.js").then((m) => m.OnlineGameCreationComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
+  { path: "play/:game/:id", loadComponent: () => import("./online-game-wrapper.component-JJRZ7GBZ.js").then((m) => m.OnlineGameWrapperComponent), canActivate: [ExclusiveOnlineGameGuard, VerifiedAccountGuard] },
   { path: "local", loadComponent: () => import("./local-game-creation.component-U2DBWREV.js").then((m) => m.LocalGameCreationComponent) },
   { path: "local/:game/config", loadComponent: () => import("./local-game-configuration.component-EAZJ3ZM7.js").then((m) => m.LocalGameConfigurationComponent) },
   { path: "local/:game", loadComponent: () => import("./local-game-wrapper.component-QGHR6UV4.js").then((m) => m.LocalGameWrapperComponent) },
   { path: "tutorial", loadComponent: () => import("./tutorial-game-creation.component-RA7T5AOJ.js").then((m) => m.TutorialGameCreationComponent) },
   { path: "tutorial/:game", loadComponent: () => import("./tutorial-game-wrapper.component-VYDPETUJ.js").then((m) => m.TutorialGameWrapperComponent) },
-  { path: "", loadComponent: () => import("./welcome.component-3F4GCBPP.js").then((m) => m.WelcomeComponent) },
+  { path: "", loadComponent: () => import("./welcome.component-TIIJJ4FM.js").then((m) => m.WelcomeComponent) },
   { path: "demo", loadComponent: () => import("./demo-page.component-BK7QDM5R.js").then((m) => m.DemoPageComponent) },
   { path: "**", loadComponent: () => import("./not-found.component-UZFGQYSL.js").then((m) => m.NotFoundComponent) }
 ];

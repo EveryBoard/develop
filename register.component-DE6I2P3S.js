@@ -14,7 +14,7 @@ import {
 } from "./chunk-XJZPKTRL.js";
 import {
   ConnectedUserService
-} from "./chunk-DRE327QR.js";
+} from "./chunk-SQPDQ2A6.js";
 import {
   DefaultValueAccessor,
   FormControl,
@@ -501,4 +501,4 @@ export {
   RegisterComponent
 };
 //# debugId=3a7802aa-90c0-59ec-8524-f00f8a9cf3f8
-//# sourceMappingURL=register.component-NDJGINF2.js.map
+//# sourceMappingURL=register.component-DE6I2P3S.js.map

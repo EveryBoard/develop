@@ -3,8 +3,8 @@ import {
 } from "./chunk-W6H7I7H6.js";
 import {
   CurrentGameService
-} from "./chunk-V6AODVTM.js";
-import "./chunk-FGRG2VJO.js";
+} from "./chunk-NYKLI2MX.js";
+import "./chunk-Z6B3L46S.js";
 import {
   GameInfo,
   MessageDisplayer
@@ -23,7 +23,7 @@ import {
   RouterLink
 } from "./chunk-D7BWWCRQ.js";
 import "./chunk-XJZPKTRL.js";
-import "./chunk-DRE327QR.js";
+import "./chunk-SQPDQ2A6.js";
 import {
   MGPOptional
 } from "./chunk-3KSNJRUD.js";
@@ -358,4 +358,4 @@ export {
   WelcomeComponent
 };
 //# debugId=a4a1db03-86f1-5857-9130-24dcfe6c3083
-//# sourceMappingURL=welcome.component-3F4GCBPP.js.map
+//# sourceMappingURL=welcome.component-TIIJJ4FM.js.map

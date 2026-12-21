@@ -1,5 +1,6 @@
 import {
   Debug,
+  LocaleUtils,
   MGPFallible,
   MGPOptional,
   MGPValidation,
@@ -37241,6 +37242,7 @@ var ConnectedUserService = class ConnectedUserService2 {
           return Utils.logError("ConnectedUserService", "Verified users should not ask email verification after being verified");
         }
         try {
+          this.auth.languageCode = LocaleUtils.getLocale();
           yield Auth.sendEmailVerification(user.get());
           return MGPValidation.SUCCESS;
         } catch (e2) {
@@ -37389,5 +37391,5 @@ export {
   AuthUser,
   ConnectedUserService
 };
-//# debugId=2136edf7-a1ef-5511-b399-b9e99d915453
-//# sourceMappingURL=chunk-DRE327QR.js.map
+//# debugId=e3295000-74c9-5237-bf81-1047e982c696
+//# sourceMappingURL=chunk-SQPDQ2A6.js.map

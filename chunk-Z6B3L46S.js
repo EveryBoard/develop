@@ -3,7 +3,7 @@ import {
 } from "./chunk-DYZEBGFX.js";
 import {
   ConnectedUserService
-} from "./chunk-DRE327QR.js";
+} from "./chunk-SQPDQ2A6.js";
 import {
   MGPFallible,
   MGPMap,
@@ -260,4 +260,4 @@ export {
   BackendService
 };
 //# debugId=1316da5c-7d58-59dd-b999-71f6b23e7f60
-//# sourceMappingURL=chunk-FGRG2VJO.js.map
+//# sourceMappingURL=chunk-Z6B3L46S.js.map
