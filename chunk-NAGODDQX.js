@@ -25116,15 +25116,8 @@ function DvonnComponent_For_2_Conditional_5_Template(rf, ctx) {
 }
 function DvonnComponent_For_2_Conditional_6_Template(rf, ctx) {
   if (rf & 1) {
-    const _r5 = \u0275\u0275getCurrentView();
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "text", 8);
-    \u0275\u0275listener("click", function DvonnComponent_For_2_Conditional_6_Template_text_click_0_listener() {
-      \u0275\u0275restoreView(_r5);
-      const coord_r2 = \u0275\u0275nextContext().$implicit;
-      const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.onClick(coord_r2.x, coord_r2.y));
-    });
+    \u0275\u0275elementStart(0, "text", 7);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
@@ -25160,61 +25153,61 @@ function DvonnComponent_For_2_Template(rf, ctx) {
     const coord_r2 = ctx.$implicit;
     const ctx_r2 = \u0275\u0275nextContext();
     \u0275\u0275advance();
-    const spaceContent_r6 = \u0275\u0275storeLet(ctx_r2.state().getPieceAt(coord_r2));
+    const spaceContent_r5 = \u0275\u0275storeLet(ctx_r2.state().getPieceAt(coord_r2));
     \u0275\u0275advance();
     \u0275\u0275property("id", \u0275\u0275interpolate2("click-", coord_r2.x, "-", coord_r2.y));
     \u0275\u0275attribute("transform", ctx_r2.getHexaCenterTranslationAt(coord_r2));
     \u0275\u0275advance();
     \u0275\u0275attribute("points", ctx_r2.getHexaPoints());
     \u0275\u0275advance();
-    \u0275\u0275conditional(spaceContent_r6.getSize() > 0 ? 4 : -1);
+    \u0275\u0275conditional(spaceContent_r5.getSize() > 0 ? 4 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(spaceContent_r6.containsSource() ? 5 : -1);
+    \u0275\u0275conditional(spaceContent_r5.containsSource() ? 5 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(spaceContent_r6.getSize() > 1 ? 6 : -1);
+    \u0275\u0275conditional(spaceContent_r5.getSize() > 1 ? 6 : -1);
   }
 }
 function DvonnComponent_For_4_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275namespaceSVG();
-    \u0275\u0275elementStart(0, "text", 11);
+    \u0275\u0275elementStart(0, "text", 10);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const disconnected_r7 = \u0275\u0275nextContext().$implicit;
+    const disconnected_r6 = \u0275\u0275nextContext().$implicit;
     const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275attribute("x", ctx_r2.getCenterAt(disconnected_r7.coord).x)("y", ctx_r2.getCenterAt(disconnected_r7.coord).y);
+    \u0275\u0275attribute("x", ctx_r2.getCenterAt(disconnected_r6.coord).x)("y", ctx_r2.getCenterAt(disconnected_r6.coord).y);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(disconnected_r7.spaceContent.getSize());
+    \u0275\u0275textInterpolate(disconnected_r6.spaceContent.getSize());
   }
 }
 function DvonnComponent_For_4_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275namespaceSVG();
     \u0275\u0275elementStart(0, "g", 1);
-    \u0275\u0275element(1, "polygon", 9)(2, "circle", 10);
-    \u0275\u0275conditionalCreate(3, DvonnComponent_For_4_Conditional_3_Template, 2, 3, "text", 11);
+    \u0275\u0275element(1, "polygon", 8)(2, "circle", 9);
+    \u0275\u0275conditionalCreate(3, DvonnComponent_For_4_Conditional_3_Template, 2, 3, "text", 10);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const disconnected_r7 = ctx.$implicit;
+    const disconnected_r6 = ctx.$implicit;
     const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275property("id", \u0275\u0275interpolate2("disconnected-", disconnected_r7.coord.x, "-", disconnected_r7.coord.y));
+    \u0275\u0275property("id", \u0275\u0275interpolate2("disconnected-", disconnected_r6.coord.x, "-", disconnected_r6.coord.y));
     \u0275\u0275advance();
-    \u0275\u0275attribute("points", ctx_r2.getHexaPoints())("transform", ctx_r2.getHexaCenterTranslationAt(disconnected_r7.coord));
+    \u0275\u0275attribute("points", ctx_r2.getHexaPoints())("transform", ctx_r2.getHexaCenterTranslationAt(disconnected_r6.coord));
     \u0275\u0275advance();
-    \u0275\u0275property("id", \u0275\u0275interpolate2("captured-", disconnected_r7.coord.x, "-", disconnected_r7.coord.y))("ngClass", ctx_r2.getPieceClasses(disconnected_r7.spaceContent));
-    \u0275\u0275attribute("cx", ctx_r2.getCenterAt(disconnected_r7.coord).x)("cy", ctx_r2.getCenterAt(disconnected_r7.coord).y)("r", ctx_r2.SPACE_SIZE);
+    \u0275\u0275property("id", \u0275\u0275interpolate2("captured-", disconnected_r6.coord.x, "-", disconnected_r6.coord.y))("ngClass", ctx_r2.getPieceClasses(disconnected_r6.spaceContent));
+    \u0275\u0275attribute("cx", ctx_r2.getCenterAt(disconnected_r6.coord).x)("cy", ctx_r2.getCenterAt(disconnected_r6.coord).y)("r", ctx_r2.SPACE_SIZE);
     \u0275\u0275advance();
-    \u0275\u0275conditional(disconnected_r7.spaceContent.getSize() > 1 ? 3 : -1);
+    \u0275\u0275conditional(disconnected_r6.spaceContent.getSize() > 1 ? 3 : -1);
   }
 }
 function DvonnComponent_Conditional_5_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275namespaceSVG();
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275element(1, "polygon", 12)(2, "polygon", 12);
+    \u0275\u0275element(1, "polygon", 11)(2, "polygon", 11);
     \u0275\u0275elementContainerEnd();
   }
   if (rf & 2) {
@@ -25433,7 +25426,7 @@ var DvonnComponent = class _DvonnComponent extends HexagonalGameComponent {
   static \u0275fac = function DvonnComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _DvonnComponent)();
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DvonnComponent, selectors: [["app-dvonn"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 7, vars: 3, consts: [["xmlns", "http://www.w3.org/2000/svg", "preserveAspectRatio", "xMidYMid meet", 1, "board"], [3, "id"], [1, "base", "no-fill", "selected-stroke", 3, "id"], [3, "click", "id"], [1, "base", "mid-stroke"], ["cx", "0", "cy", "0", 1, "base", "mid-stroke", 3, "id", "ngClass"], ["points", "157.055,0 90.798,196.319 164.417,196.319 88.344,400 289.571,159.509 218.405,159.509 311.656,0", 1, "nonplayer-light-fill", 3, "id"], ["dy", "13", 1, "text-center", 3, "ngClass"], ["dy", "13", 1, "text-center", 3, "click", "ngClass"], [1, "base", "mid-stroke", "captured-fill"], [1, "base", "mid-stroke", "semi-transparent", 3, "id", "ngClass"], ["dy", "13", 1, "text-center", "text-medium"], [1, "base", "no-fill", "last-move-stroke"]], template: function DvonnComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _DvonnComponent, selectors: [["app-dvonn"]], features: [\u0275\u0275InheritDefinitionFeature], decls: 7, vars: 3, consts: [["xmlns", "http://www.w3.org/2000/svg", "preserveAspectRatio", "xMidYMid meet", 1, "board"], [3, "id"], [1, "base", "no-fill", "selected-stroke", 3, "id"], [3, "click", "id"], [1, "base", "mid-stroke"], ["cx", "0", "cy", "0", 1, "base", "mid-stroke", 3, "id", "ngClass"], ["points", "157.055,0 90.798,196.319 164.417,196.319 88.344,400 289.571,159.509 218.405,159.509 311.656,0", 1, "nonplayer-light-fill", 3, "id"], ["dy", "13", 1, "text-center", 3, "ngClass"], [1, "base", "mid-stroke", "captured-fill"], [1, "base", "mid-stroke", "semi-transparent", 3, "id", "ngClass"], ["dy", "13", 1, "text-center", "text-medium"], [1, "base", "no-fill", "last-move-stroke"]], template: function DvonnComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275namespaceSVG();
       \u0275\u0275elementStart(0, "svg", 0);
@@ -25462,7 +25455,7 @@ __decorate23([
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(DvonnComponent, [{
     type: Component,
-    args: [{ changeDetection: ChangeDetectionStrategy.OnPush, selector: "app-dvonn", imports: [NgClass], template: '<svg xmlns="http://www.w3.org/2000/svg"\n     class="board"\n     [attr.viewBox]="viewBoxString()"\n     preserveAspectRatio="xMidYMid meet">\n    @for (coord of state().allCoords(); track coord.toString()) {\n        <g>\n            @let spaceContent = state().getPieceAt(coord);\n            <g id="click-{{ coord.x }}-{{ coord.y }}"\n               (click)="onClick(coord.x, coord.y)"\n               [attr.transform]="getHexaCenterTranslationAt(coord)">\n                <!-- Background -->\n                <polygon [attr.points]="getHexaPoints()"\n                         class="base mid-stroke"/>\n                <!-- Piece -->\n                @if (spaceContent.getSize() > 0) {\n                    <circle id="piece-{{ coord.x }}-{{ coord.y }}"\n                            cx="0"\n                            cy="0"\n                            [attr.r]="SPACE_SIZE"\n                            [ngClass]="getPieceClasses(spaceContent)"\n                            class="base mid-stroke"/>\n                }\n                @if (spaceContent.containsSource()) {\n                    <polygon id="source-symbol-{{ coord.x }}-{{ coord.y }}"\n                             class="nonplayer-light-fill"\n                             points="157.055,0 90.798,196.319 164.417,196.319 88.344,400 289.571,159.509 218.405,159.509 311.656,0"\n                             [attr.transform]="getSourceSymbolTransform(spaceContent)"/>\n                }\n                @if (spaceContent.getSize() > 1) {\n                    <text (click)="onClick(coord.x, coord.y)"\n                          [attr.transform]="getTextTransform(spaceContent)"\n                          class="text-center"\n                          [ngClass]="getTextSizeClass(spaceContent)"\n                          dy="13">{{ spaceContent.getSize() }}</text>\n                }\n            </g>\n        </g>\n    }\n    <!-- Show disconnecteds -->\n    @for (disconnected of disconnectedSpaces(); track disconnected.coord.toString()) {\n        <g id="disconnected-{{ disconnected.coord.x }}-{{ disconnected.coord.y }}">\n            <polygon [attr.points]="getHexaPoints()"\n                     [attr.transform]="getHexaCenterTranslationAt(disconnected.coord)"\n                     class="base mid-stroke captured-fill"/>\n            <circle id="captured-{{ disconnected.coord.x }}-{{ disconnected.coord.y }}"\n                    [attr.cx]="getCenterAt(disconnected.coord).x"\n                    [attr.cy]="getCenterAt(disconnected.coord).y"\n                    [attr.r]="SPACE_SIZE"\n                    class="base mid-stroke semi-transparent"\n                    [ngClass]="getPieceClasses(disconnected.spaceContent)"/>\n            @if (disconnected.spaceContent.getSize() > 1) {\n                <text [attr.x]="getCenterAt(disconnected.coord).x"\n                      [attr.y]="getCenterAt(disconnected.coord).y"\n                      class="text-center text-medium"\n                      dy="13">{{disconnected.spaceContent.getSize()}}</text>\n            }\n        </g>\n    }\n    <!-- Highlight last move -->\n    @if (lastMove().isPresent()) {\n        <ng-container>\n            <polygon [attr.points]="getHexaPoints()"\n                     [attr.transform]="getHexaCenterTranslationAt(lastMove().get().getStart())"\n                     class="base no-fill last-move-stroke"/>\n            <polygon [attr.points]="getHexaPoints()"\n                     [attr.transform]="getHexaCenterTranslationAt(lastMove().get().getEnd())"\n                     class="base no-fill last-move-stroke"/>\n        </ng-container>\n    }\n    <!-- Highlight selected piece -->\n    @if (chosen().isPresent()) {\n        <polygon id="chosen-{{ chosen().get().x }}-{{ chosen().get().y }}"\n                 [attr.transform]="getHexaCenterTranslationAt(chosen().get())"\n                 [attr.points]="getHexaPoints()"\n                 class="base no-fill selected-stroke"/>\n    }\n</svg>\n', styles: ["/* src/app/components/game-components/game-component/game-component.scss */\n.base {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n  fill: var(--spaces-fill);\n  stroke-linecap: butt;\n  stroke-linejoin: round;\n}\n.manual-stroke {\n  stroke-width: 0;\n}\n.base.manual-stroke {\n  fill: var(--base-stroke);\n}\n.base-no-stroke {\n  stroke: none;\n  stroke-width: 0;\n  fill: var(--base-stroke);\n}\n.base-no-fill {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n}\n.arrow {\n  stroke: var(--base-stroke);\n  stroke-width: 3;\n}\n.text {\n  fill: var(--base-stroke);\n}\n.white-background {\n  fill: white;\n}\n.background {\n  fill: var(--spaces-fill);\n}\n.transparent {\n  opacity: 0;\n}\n.background2 {\n  fill: var(--alt-background-fill);\n}\n.background3 {\n  fill: var(--alt-alt-background-fill);\n}\n.player0-fill {\n  fill: var(--player0);\n}\n.player0-alternate-fill {\n  fill: var(--player0-alternate);\n}\n.player0-stroke {\n  stroke: var(--player0);\n}\n.player1-fill {\n  fill: var(--player1);\n}\n.player1-alternate-fill {\n  fill: var(--player1-alternate);\n}\n.player1-stroke {\n  stroke: var(--player1);\n}\n.nonplayer-fill {\n  fill: var(--nonplayer);\n}\n.nonplayer-light-fill {\n  fill: var(--nonplayer-light);\n}\n.nonplayer-stroke {\n  stroke: var(--nonplayer);\n}\n.dashed-stroke {\n  stroke-dasharray: 2;\n}\n.pre-captured-fill {\n  fill: var(--pre-captured);\n}\n.captured-fill {\n  fill: var(--captured);\n}\n.captured-alternate-fill {\n  fill: var(--alt-captured);\n}\n.captured-stroke {\n  stroke: var(--captured);\n}\n.moved-fill {\n  fill: var(--moved);\n}\n.moved-stroke {\n  stroke: var(--moved);\n}\n.indicator {\n  fill: var(--indicator);\n  stroke: none;\n}\n.indicator-fill {\n  fill: var(--indicator);\n}\n.selectable-stroke {\n  stroke: var(--selectable);\n}\n.selectable > .base-no-stroke {\n  fill: var(--selectable);\n}\n.last-move-stroke {\n  stroke: var(--last-move);\n}\n.last-move-stroke.manual-stroke {\n  fill: var(--last-move);\n}\n.last-move-fill {\n  fill: var(--last-move);\n}\n.victory-fill {\n  fill: var(--victory);\n}\n.victory-stroke {\n  stroke: var(--victory);\n}\n.victory-stroke.manual-stroke {\n  fill: var(--victory);\n}\n.defeat-fill {\n  fill: var(--defeat);\n}\n.defeat-stroke {\n  stroke: var(--defeat);\n}\n.selected-fill {\n  fill: var(--selected);\n}\n.selected-stroke {\n  stroke: var(--selected);\n}\n.clickable-stroke {\n  stroke: var(--clickable);\n}\n.clickable-stroke-hover:hover {\n  stroke: var(--clickable);\n}\n.capturable-stroke {\n  stroke-width: 2;\n  stroke: var(--capturable);\n}\n.capturable-fill {\n  fill: var(--capturable);\n}\n.capturable-stroke:hover {\n  stroke-width: 8;\n}\n.no-fill {\n  fill: none;\n}\n.no-stroke {\n  stroke: none;\n}\n.small-stroke {\n  stroke-width: 2;\n}\n.mid-small-stroke {\n  stroke-width: 3;\n}\n.mid-stroke {\n  stroke-width: 5;\n}\n.big-stroke {\n  stroke-width: 8;\n}\n.huge-stroke {\n  stroke-width: 12;\n}\n.semi-transparent {\n  opacity: 0.5;\n}\n.territory-opacity {\n  fill-opacity: 0.7;\n}\n.round {\n  stroke-linecap: round;\n}\n.text-giant {\n  fill: var(--base-stroke);\n  font: 3.7rem sans-serif;\n  stroke-width: 0.37rem;\n  dominant-baseline: central;\n}\n.text-big {\n  font: 50px sans-serif;\n}\n.backgrounded-text {\n  fill: var(--backgrounded-text-color);\n}\n.text-medium-plus {\n  font: 38px sans-serif;\n}\n.text-medium {\n  font: 35px sans-serif;\n}\n.text-small-plus {\n  font: 28px sans-serif;\n}\n.text-small {\n  font: 25px sans-serif;\n}\n.text-bold {\n  font-weight: bold;\n}\n.text-center {\n  text-anchor: middle;\n}\n.transform-origin-center {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n.black-fill {\n  fill: black;\n}\n.darker {\n  filter: brightness(80%);\n}\n.lighter {\n  filter: brightness(110%);\n}\nsvg {\n  max-height: calc(100vh - 15rem);\n}\n.click-delegator {\n  pointer-events: none;\n}\n/*# sourceMappingURL=game-component.css.map */\n"] }]
+    args: [{ changeDetection: ChangeDetectionStrategy.OnPush, selector: "app-dvonn", imports: [NgClass], template: '<svg xmlns="http://www.w3.org/2000/svg"\n     class="board"\n     [attr.viewBox]="viewBoxString()"\n     preserveAspectRatio="xMidYMid meet">\n    @for (coord of state().allCoords(); track coord.toString()) {\n        <g>\n            @let spaceContent = state().getPieceAt(coord);\n            <g id="click-{{ coord.x }}-{{ coord.y }}"\n               (click)="onClick(coord.x, coord.y)"\n               [attr.transform]="getHexaCenterTranslationAt(coord)">\n                <!-- Background -->\n                <polygon [attr.points]="getHexaPoints()"\n                         class="base mid-stroke"/>\n                <!-- Piece -->\n                @if (spaceContent.getSize() > 0) {\n                    <circle id="piece-{{ coord.x }}-{{ coord.y }}"\n                            cx="0"\n                            cy="0"\n                            [attr.r]="SPACE_SIZE"\n                            [ngClass]="getPieceClasses(spaceContent)"\n                            class="base mid-stroke"/>\n                }\n                @if (spaceContent.containsSource()) {\n                    <polygon id="source-symbol-{{ coord.x }}-{{ coord.y }}"\n                             class="nonplayer-light-fill"\n                             points="157.055,0 90.798,196.319 164.417,196.319 88.344,400 289.571,159.509 218.405,159.509 311.656,0"\n                             [attr.transform]="getSourceSymbolTransform(spaceContent)"/>\n                }\n                @if (spaceContent.getSize() > 1) {\n                    <text [attr.transform]="getTextTransform(spaceContent)"\n                          class="text-center"\n                          [ngClass]="getTextSizeClass(spaceContent)"\n                          dy="13">{{ spaceContent.getSize() }}</text>\n                }\n            </g>\n        </g>\n    }\n    <!-- Show disconnecteds -->\n    @for (disconnected of disconnectedSpaces(); track disconnected.coord.toString()) {\n        <g id="disconnected-{{ disconnected.coord.x }}-{{ disconnected.coord.y }}">\n            <polygon [attr.points]="getHexaPoints()"\n                     [attr.transform]="getHexaCenterTranslationAt(disconnected.coord)"\n                     class="base mid-stroke captured-fill"/>\n            <circle id="captured-{{ disconnected.coord.x }}-{{ disconnected.coord.y }}"\n                    [attr.cx]="getCenterAt(disconnected.coord).x"\n                    [attr.cy]="getCenterAt(disconnected.coord).y"\n                    [attr.r]="SPACE_SIZE"\n                    class="base mid-stroke semi-transparent"\n                    [ngClass]="getPieceClasses(disconnected.spaceContent)"/>\n            @if (disconnected.spaceContent.getSize() > 1) {\n                <text [attr.x]="getCenterAt(disconnected.coord).x"\n                      [attr.y]="getCenterAt(disconnected.coord).y"\n                      class="text-center text-medium"\n                      dy="13">{{disconnected.spaceContent.getSize()}}</text>\n            }\n        </g>\n    }\n    <!-- Highlight last move -->\n    @if (lastMove().isPresent()) {\n        <ng-container>\n            <polygon [attr.points]="getHexaPoints()"\n                     [attr.transform]="getHexaCenterTranslationAt(lastMove().get().getStart())"\n                     class="base no-fill last-move-stroke"/>\n            <polygon [attr.points]="getHexaPoints()"\n                     [attr.transform]="getHexaCenterTranslationAt(lastMove().get().getEnd())"\n                     class="base no-fill last-move-stroke"/>\n        </ng-container>\n    }\n    <!-- Highlight selected piece -->\n    @if (chosen().isPresent()) {\n        <polygon id="chosen-{{ chosen().get().x }}-{{ chosen().get().y }}"\n                 [attr.transform]="getHexaCenterTranslationAt(chosen().get())"\n                 [attr.points]="getHexaPoints()"\n                 class="base no-fill selected-stroke"/>\n    }\n</svg>\n', styles: ["/* src/app/components/game-components/game-component/game-component.scss */\n.base {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n  fill: var(--spaces-fill);\n  stroke-linecap: butt;\n  stroke-linejoin: round;\n}\n.manual-stroke {\n  stroke-width: 0;\n}\n.base.manual-stroke {\n  fill: var(--base-stroke);\n}\n.base-no-stroke {\n  stroke: none;\n  stroke-width: 0;\n  fill: var(--base-stroke);\n}\n.base-no-fill {\n  stroke: var(--base-stroke);\n  stroke-width: 8;\n}\n.arrow {\n  stroke: var(--base-stroke);\n  stroke-width: 3;\n}\n.text {\n  fill: var(--base-stroke);\n}\n.white-background {\n  fill: white;\n}\n.background {\n  fill: var(--spaces-fill);\n}\n.transparent {\n  opacity: 0;\n}\n.background2 {\n  fill: var(--alt-background-fill);\n}\n.background3 {\n  fill: var(--alt-alt-background-fill);\n}\n.player0-fill {\n  fill: var(--player0);\n}\n.player0-alternate-fill {\n  fill: var(--player0-alternate);\n}\n.player0-stroke {\n  stroke: var(--player0);\n}\n.player1-fill {\n  fill: var(--player1);\n}\n.player1-alternate-fill {\n  fill: var(--player1-alternate);\n}\n.player1-stroke {\n  stroke: var(--player1);\n}\n.nonplayer-fill {\n  fill: var(--nonplayer);\n}\n.nonplayer-light-fill {\n  fill: var(--nonplayer-light);\n}\n.nonplayer-stroke {\n  stroke: var(--nonplayer);\n}\n.dashed-stroke {\n  stroke-dasharray: 2;\n}\n.pre-captured-fill {\n  fill: var(--pre-captured);\n}\n.captured-fill {\n  fill: var(--captured);\n}\n.captured-alternate-fill {\n  fill: var(--alt-captured);\n}\n.captured-stroke {\n  stroke: var(--captured);\n}\n.moved-fill {\n  fill: var(--moved);\n}\n.moved-stroke {\n  stroke: var(--moved);\n}\n.indicator {\n  fill: var(--indicator);\n  stroke: none;\n}\n.indicator-fill {\n  fill: var(--indicator);\n}\n.selectable-stroke {\n  stroke: var(--selectable);\n}\n.selectable > .base-no-stroke {\n  fill: var(--selectable);\n}\n.last-move-stroke {\n  stroke: var(--last-move);\n}\n.last-move-stroke.manual-stroke {\n  fill: var(--last-move);\n}\n.last-move-fill {\n  fill: var(--last-move);\n}\n.victory-fill {\n  fill: var(--victory);\n}\n.victory-stroke {\n  stroke: var(--victory);\n}\n.victory-stroke.manual-stroke {\n  fill: var(--victory);\n}\n.defeat-fill {\n  fill: var(--defeat);\n}\n.defeat-stroke {\n  stroke: var(--defeat);\n}\n.selected-fill {\n  fill: var(--selected);\n}\n.selected-stroke {\n  stroke: var(--selected);\n}\n.clickable-stroke {\n  stroke: var(--clickable);\n}\n.clickable-stroke-hover:hover {\n  stroke: var(--clickable);\n}\n.capturable-stroke {\n  stroke-width: 2;\n  stroke: var(--capturable);\n}\n.capturable-fill {\n  fill: var(--capturable);\n}\n.capturable-stroke:hover {\n  stroke-width: 8;\n}\n.no-fill {\n  fill: none;\n}\n.no-stroke {\n  stroke: none;\n}\n.small-stroke {\n  stroke-width: 2;\n}\n.mid-small-stroke {\n  stroke-width: 3;\n}\n.mid-stroke {\n  stroke-width: 5;\n}\n.big-stroke {\n  stroke-width: 8;\n}\n.huge-stroke {\n  stroke-width: 12;\n}\n.semi-transparent {\n  opacity: 0.5;\n}\n.territory-opacity {\n  fill-opacity: 0.7;\n}\n.round {\n  stroke-linecap: round;\n}\n.text-giant {\n  fill: var(--base-stroke);\n  font: 3.7rem sans-serif;\n  stroke-width: 0.37rem;\n  dominant-baseline: central;\n}\n.text-big {\n  font: 50px sans-serif;\n}\n.backgrounded-text {\n  fill: var(--backgrounded-text-color);\n}\n.text-medium-plus {\n  font: 38px sans-serif;\n}\n.text-medium {\n  font: 35px sans-serif;\n}\n.text-small-plus {\n  font: 28px sans-serif;\n}\n.text-small {\n  font: 25px sans-serif;\n}\n.text-bold {\n  font-weight: bold;\n}\n.text-center {\n  text-anchor: middle;\n}\n.transform-origin-center {\n  transform-box: fill-box;\n  transform-origin: center;\n}\n.black-fill {\n  fill: black;\n}\n.darker {\n  filter: brightness(80%);\n}\n.lighter {\n  filter: brightness(110%);\n}\nsvg {\n  max-height: calc(100vh - 15rem);\n}\n.click-delegator {\n  pointer-events: none;\n}\n/*# sourceMappingURL=game-component.css.map */\n"] }]
   }], () => [], { onClick: [] });
 })();
 (() => {
@@ -43549,5 +43542,5 @@ export {
   BaseComponent,
   GameInfo
 };
-//# debugId=87a2b502-90b8-59e2-aab1-f68b890d6a84
-//# sourceMappingURL=chunk-DYZEBGFX.js.map
+//# debugId=7e3efe69-9896-5dd6-85d2-52d8ac42776e
+//# sourceMappingURL=chunk-NAGODDQX.js.map

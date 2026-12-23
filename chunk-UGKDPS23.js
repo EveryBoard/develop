@@ -2,7 +2,7 @@ import {
   BaseComponent,
   GameInfo,
   MessageDisplayer
-} from "./chunk-DYZEBGFX.js";
+} from "./chunk-NAGODDQX.js";
 import {
   ActivatedRoute,
   Router
@@ -313,4 +313,4 @@ export {
   GameWrapper
 };
 //# debugId=d93377e1-6d5e-52c7-ab70-97222fd4162c
-//# sourceMappingURL=chunk-7XWFQUPP.js.map
+//# sourceMappingURL=chunk-UGKDPS23.js.map

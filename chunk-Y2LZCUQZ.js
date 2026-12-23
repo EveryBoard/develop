@@ -1,6 +1,6 @@
 import {
   BackendService
-} from "./chunk-Z6B3L46S.js";
+} from "./chunk-KOATUMWT.js";
 import {
   Debug
 } from "./chunk-3KSNJRUD.js";
@@ -189,4 +189,4 @@ export {
   GameService
 };
 //# debugId=81588576-dbd6-5bd2-b46e-c2d92bcdf369
-//# sourceMappingURL=chunk-ZM7LYLGU.js.map
+//# sourceMappingURL=chunk-Y2LZCUQZ.js.map

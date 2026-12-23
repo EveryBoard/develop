@@ -1,11 +1,11 @@
 import {
   ViewConfigComponent
-} from "./chunk-CTGZ2YP2.js";
+} from "./chunk-RNZPWR4M.js";
 import {
   GameWrapper,
   RulesConfigUtils
-} from "./chunk-7XWFQUPP.js";
-import "./chunk-DYZEBGFX.js";
+} from "./chunk-UGKDPS23.js";
+import "./chunk-NAGODDQX.js";
 import "./chunk-W44JLNZE.js";
 import "./chunk-D7BWWCRQ.js";
 import {
@@ -1176,4 +1176,4 @@ export {
   LocalGameWrapperComponent
 };
 //# debugId=9f30d277-126c-5383-82db-91a5baae5f85
-//# sourceMappingURL=local-game-wrapper.component-QGHR6UV4.js.map
+//# sourceMappingURL=local-game-wrapper.component-OBUBQCQZ.js.map
