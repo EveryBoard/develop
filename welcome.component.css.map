@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/normal-component/welcome/welcome.component.css"],
+  "sourcesContent": ["dialog {\n    width: auto;\n    max-width: none;\n    height: auto;\n    max-height: none;\n    border: 0;\n    background: transparent;\n}\n\ndialog::backdrop {\n    background: transparent;\n}\n"],
+  "mappings": ";AAAA;AACI,SAAO;AACP,aAAW;AACX,UAAQ;AACR,cAAY;AACZ,UAAQ;AACR,cAAY;AAChB;AAEA,MAAM;AACF,cAAY;AAChB;",
+  "names": []
+}

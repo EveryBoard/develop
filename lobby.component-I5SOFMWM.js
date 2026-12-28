@@ -6,8 +6,8 @@ import {
 import "./chunk-PQZ5FREA.js";
 import {
   OnlineGameSelectionComponent
-} from "./chunk-GENQZXYN.js";
-import "./chunk-PSN5SOYQ.js";
+} from "./chunk-7A5NUZS4.js";
+import "./chunk-KZIXHLU3.js";
 import {
   CurrentGameService,
   GameActionFailure
@@ -509,4 +509,4 @@ export {
   LobbyComponent
 };
 //# debugId=ba978e5e-b867-5e7e-9858-7b355397e1b7
-//# sourceMappingURL=lobby.component-YXUIKIZB.js.map
+//# sourceMappingURL=lobby.component-I5SOFMWM.js.map

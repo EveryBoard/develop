@@ -19,7 +19,9 @@ import {
   setClassMetadata,
   ɵsetClassDebugInfo,
   ɵɵadvance,
+  ɵɵattribute,
   ɵɵdefineComponent,
+  ɵɵelement,
   ɵɵelementEnd,
   ɵɵelementStart,
   ɵɵgetCurrentView,
@@ -1582,12 +1584,13 @@ function PickGameComponent_For_3_Template(rf, ctx) {
     \u0275\u0275elementStart(0, "div", 2)(1, "div", 3)(2, "div", 4)(3, "p", 5);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(5, "div", 6)(6, "figure", 7)(7, "img", 8);
-    \u0275\u0275listener("click", function PickGameComponent_For_3_Template_img_click_7_listener() {
+    \u0275\u0275elementStart(5, "div", 6)(6, "figure", 7)(7, "button", 8);
+    \u0275\u0275listener("click", function PickGameComponent_For_3_Template_button_click_7_listener() {
       const game_r2 = \u0275\u0275restoreView(_r1).$implicit;
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.selectGame(game_r2.urlName));
     });
+    \u0275\u0275element(8, "img", 9);
     \u0275\u0275elementEnd()()()()();
   }
   if (rf & 2) {
@@ -1596,6 +1599,8 @@ function PickGameComponent_For_3_Template(rf, ctx) {
     \u0275\u0275advance(4);
     \u0275\u0275textInterpolate(game_r2.name);
     \u0275\u0275advance(3);
+    \u0275\u0275attribute("aria-label", game_r2.name);
+    \u0275\u0275advance();
     \u0275\u0275property("id", \u0275\u0275interpolate1("image-", game_r2.urlName))("src", \u0275\u0275interpolate2("assets/images/", ctx_r2.theme, "/", game_r2.urlName, ".png"));
   }
 }
@@ -1637,7 +1642,7 @@ var PickGameComponent = class _PickGameComponent {
     } else {
       i18n_0 = $localize`Search game`;
     }
-    return [["id", "search-term", "placeholder", i18n_0, "autofocus", "", 1, "input", "is-fullwidth", "mb-4", "is-large", 3, "input"], [1, "columns", "is-multiline"], [1, "column", "is-one-fifth"], [1, "card", "mb-0"], [1, "card-header"], [1, "card-header-title"], [1, "card-image", "game-card"], [1, "image"], [1, "is-clickable", 3, "click", "id", "src"]];
+    return [["id", "search-term", "placeholder", i18n_0, "autofocus", "", 1, "input", "is-fullwidth", "mb-4", "is-large", 3, "input"], [1, "columns", "is-multiline"], [1, "column", "is-one-fifth"], [1, "card", "mb-0"], [1, "card-header"], [1, "card-header-title"], [1, "card-image", "game-card"], [1, "image"], ["type", "button", 1, "button", "is-text", "is-fullwidth", "p-0", 3, "click"], ["alt", "", 3, "id", "src"]];
   }, template: function PickGameComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "input", 0);
@@ -1646,7 +1651,7 @@ var PickGameComponent = class _PickGameComponent {
       });
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(1, "div", 1);
-      \u0275\u0275repeaterCreate(2, PickGameComponent_For_3_Template, 8, 6, "div", 2, _forTrack0);
+      \u0275\u0275repeaterCreate(2, PickGameComponent_For_3_Template, 9, 7, "div", 2, _forTrack0);
       \u0275\u0275elementEnd();
     }
     if (rf & 2) {
@@ -1658,7 +1663,7 @@ var PickGameComponent = class _PickGameComponent {
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(PickGameComponent, [{
     type: Component,
-    args: [{ selector: "app-pick-game", changeDetection: ChangeDetectionStrategy.Eager, imports: [AutofocusDirective], template: '<input id="search-term"\n       class="input is-fullwidth mb-4 is-large"\n       placeholder="Search game"\n       i18n-placeholder\n       (input)="search($event.target)"\n       autofocus/>\n<div class="columns is-multiline">\n    @for (game of matchingGames; track game.name) {\n        <div class="column is-one-fifth">\n            <div class="card mb-0">\n                <div class="card-header">\n                    <p class="card-header-title">{{ game.name }}</p>\n                </div>\n                <div class="card-image game-card">\n                    <figure class="image">\n                        <img id="image-{{ game.urlName }}"\n                             class="is-clickable"\n                             src="assets/images/{{ theme }}/{{ game.urlName }}.png"\n                             (click)="selectGame(game.urlName)"/>\n                    </figure>\n                </div>\n            </div>\n        </div>\n    }\n</div>\n' }]
+    args: [{ selector: "app-pick-game", changeDetection: ChangeDetectionStrategy.Eager, imports: [AutofocusDirective], template: '<input id="search-term"\n       class="input is-fullwidth mb-4 is-large"\n       placeholder="Search game"\n       i18n-placeholder\n       (input)="search($event.target)"\n       autofocus/>\n<div class="columns is-multiline">\n    @for (game of matchingGames; track game.name) {\n        <div class="column is-one-fifth">\n            <div class="card mb-0">\n                <div class="card-header">\n                    <p class="card-header-title">{{ game.name }}</p>\n                </div>\n                <div class="card-image game-card">\n                    <figure class="image">\n                        <button type="button"\n                                class="button is-text is-fullwidth p-0"\n                                [attr.aria-label]="game.name"\n                                (click)="selectGame(game.urlName)">\n                            <img id="image-{{ game.urlName }}"\n                                 src="assets/images/{{ theme }}/{{ game.urlName }}.png"\n                                 alt=""/>\n                        </button>\n                    </figure>\n                </div>\n            </div>\n        </div>\n    }\n</div>\n' }]
   }], null, { pickGame: [{ type: Output, args: ["pickGame"] }] });
 })();
 (() => {
@@ -1668,5 +1673,5 @@ var PickGameComponent = class _PickGameComponent {
 export {
   PickGameComponent
 };
-//# debugId=8545a4ba-ea2a-56a0-8ee6-b357c2242ead
-//# sourceMappingURL=chunk-PSN5SOYQ.js.map
+//# debugId=21d08980-b69e-5a4b-aa8c-557b033ef0a9
+//# sourceMappingURL=chunk-KZIXHLU3.js.map
