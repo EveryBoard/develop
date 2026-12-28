@@ -1,22 +1,22 @@
 import {
   DemoCardWrapperComponent
-} from "./chunk-XS3VSO7O.js";
-import "./chunk-ZRGOAWY4.js";
+} from "./chunk-L7WS2SLJ.js";
+import "./chunk-6HG6QHBJ.js";
 import {
   RulesConfigurationComponent,
   ViewConfigComponent
-} from "./chunk-DL7MLZE4.js";
+} from "./chunk-HMGXOLBF.js";
 import {
   BaseWrapperComponent,
   GameWrapper,
   GameWrapperMessages
-} from "./chunk-EOK6PSZA.js";
+} from "./chunk-LBWXF5GD.js";
 import {
   ConfigRoomService
-} from "./chunk-CD6T2R32.js";
+} from "./chunk-VDDM4XY7.js";
 import {
   GameService
-} from "./chunk-35YMCACU.js";
+} from "./chunk-FXYELIFL.js";
 import {
   ChatComponent,
   EloComponent,
@@ -24,13 +24,13 @@ import {
   GameDuration,
   GameType,
   Status
-} from "./chunk-P6WHPE4J.js";
-import "./chunk-PBD3WRKC.js";
-import "./chunk-M45GDFSZ.js";
+} from "./chunk-6CYM6TK6.js";
+import "./chunk-PQZ5FREA.js";
+import "./chunk-NZA6G6U5.js";
 import {
   GameInfo,
   MessageDisplayer
-} from "./chunk-T6MVIYGH.js";
+} from "./chunk-GVVIO6AR.js";
 import {
   FaIconComponent,
   faBackwardStep,
@@ -4187,5 +4187,5 @@ export {
   OnlineGameWrapperComponent,
   OnlineGameWrapperMessages
 };
-//# debugId=088e98b3-4567-5a5f-a9a5-2202c154ab95
-//# sourceMappingURL=online-game-wrapper.component-JS6YM6OO.js.map
+//# debugId=ec5b0d29-ca1e-58f0-919c-97666fb7a7ff
+//# sourceMappingURL=online-game-wrapper.component-S7JVEG75.js.map
