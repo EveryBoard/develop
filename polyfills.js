@@ -527,6 +527,9 @@ function initZone() {
         if (toState == notScheduled) {
           this._zoneDelegates = null;
         }
+        if (this._asyncContext && (toState == notScheduled || toState == unknown)) {
+          this._asyncContext = void 0;
+        }
       } else {
         throw new Error(`${this.type} '${this.source}': can not transition to '${toState}', expecting state '${fromState1}'${fromState2 ? " or '" + fromState2 + "'" : ""}, was '${this._state}'.`);
       }
@@ -577,7 +580,24 @@ function initZone() {
       nativeScheduleMicroTask(drainMicroTaskQueueSynchronously);
     }
     if (task) {
+      if (_api.captureAsyncContext && !task._asyncContext) {
+        task._asyncContext = _api.captureAsyncContext();
+      }
       _microTaskQueue.push(task);
+    }
+  }
+  function scheduleMicroTaskInAsyncContext(zone, source, callback, data, asyncContext) {
+    const task = new ZoneTask(microTask, source, callback, data, void 0, void 0);
+    if (asyncContext) {
+      task._asyncContext = asyncContext;
+    }
+    return zone.scheduleTask(task);
+  }
+  function runMicroTask(task) {
+    try {
+      task.zone.runTask(task, null, null);
+    } catch (error) {
+      _api.onUnhandledError(error);
     }
   }
   function drainMicroTaskQueueSynchronously() {
@@ -590,10 +610,12 @@ function initZone() {
         const queue = _microTaskQueue;
         _microTaskQueue = [];
         for (const task of queue) {
-          try {
-            task.zone.runTask(task, null, null);
-          } catch (error) {
-            _api.onUnhandledError(error);
+          const asyncContext = task._asyncContext;
+          if (asyncContext) {
+            task._asyncContext = void 0;
+            asyncContext.runInAsyncScope(runMicroTask, void 0, task);
+          } else {
+            runMicroTask(task);
           }
         }
       }
@@ -639,7 +661,10 @@ function initZone() {
     attachOriginToPatched: () => noop,
     _redefineProperty: () => noop,
     patchCallbacks: () => noop,
-    nativeScheduleMicroTask
+    nativeScheduleMicroTask,
+    // Set by hosts which keep an async context of their own, see `lib/node/async-context.ts`.
+    captureAsyncContext: null,
+    scheduleMicroTaskInAsyncContext
   };
   let _currentZoneFrame = { parent: null, zone: new ZoneImpl(null, null) };
   let _currentTask = null;
@@ -997,7 +1022,7 @@ var OPTIMIZED_ZONE_EVENT_TASK_DATA = {
 };
 var zoneSymbolEventNames2 = /* @__PURE__ */ Object.create(null);
 var globalSources = {};
-var EVENT_NAME_SYMBOL_REGX = new RegExp("^" + ZONE_SYMBOL_PREFIX + "(\\w+)(true|false)$");
+var EVENT_NAME_SYMBOL_REGX = new RegExp("^" + ZONE_SYMBOL_PREFIX + "([\\s\\S]+)(true|false)$");
 var IMMEDIATE_PROPAGATION_SYMBOL = zoneSymbol("propagationStopped");
 var KNOWN_EVENT_LISTENER_OPTIONS = ["capture", "once", "passive", "signal"];
 function prepareEventNames(eventName, eventNameToString) {
@@ -1922,6 +1947,7 @@ function patchPromise(Zone3) {
     const isDisableWrappingUncaughtPromiseRejection = global2[__symbol__2("DISABLE_WRAPPING_UNCAUGHT_PROMISE_REJECTION")] !== false;
     const symbolPromise = __symbol__2("Promise");
     const symbolThen = __symbol__2("then");
+    const symbolAsyncContext = __symbol__2("asyncContext");
     const creationTrace = "__creationTrace__";
     api.onUnhandledError = (e) => {
       if (api.showUncaughtError()) {
@@ -1933,18 +1959,27 @@ function patchPromise(Zone3) {
         }
       }
     };
+    function reportUncaughtPromiseError(uncaughtPromiseError) {
+      try {
+        uncaughtPromiseError.zone.runGuarded(() => {
+          if (uncaughtPromiseError.throwOriginal) {
+            throw uncaughtPromiseError.rejection;
+          }
+          throw uncaughtPromiseError;
+        });
+      } catch (error) {
+        handleUnhandledRejection(error);
+      }
+    }
     api.microtaskDrainDone = () => {
       while (_uncaughtPromiseErrors.length) {
         const uncaughtPromiseError = _uncaughtPromiseErrors.shift();
-        try {
-          uncaughtPromiseError.zone.runGuarded(() => {
-            if (uncaughtPromiseError.throwOriginal) {
-              throw uncaughtPromiseError.rejection;
-            }
-            throw uncaughtPromiseError;
-          });
-        } catch (error) {
-          handleUnhandledRejection(error);
+        const asyncContext = uncaughtPromiseError[symbolAsyncContext];
+        if (asyncContext) {
+          delete uncaughtPromiseError[symbolAsyncContext];
+          asyncContext.runInAsyncScope(reportUncaughtPromiseError, void 0, uncaughtPromiseError);
+        } else {
+          reportUncaughtPromiseError(uncaughtPromiseError);
         }
       }
     };
@@ -2051,7 +2086,7 @@ function patchPromise(Zone3) {
             }
           }
           for (let i = 0; i < queue.length; ) {
-            scheduleResolveOrReject(promise, queue[i++], queue[i++], queue[i++], queue[i++]);
+            scheduleResolveOrReject(promise, queue[i++], queue[i++], queue[i++], queue[i++], queue[i++]);
           }
           if (queue.length == 0 && state == REJECTED) {
             promise[symbolState] = REJECTED_NO_CATCH;
@@ -2068,6 +2103,9 @@ function patchPromise(Zone3) {
             uncaughtPromiseError.promise = promise;
             uncaughtPromiseError.zone = Zone4.current;
             uncaughtPromiseError.task = Zone4.currentTask;
+            if (api.captureAsyncContext) {
+              uncaughtPromiseError[symbolAsyncContext] = api.captureAsyncContext();
+            }
             _uncaughtPromiseErrors.push(uncaughtPromiseError);
             api.scheduleMicroTask();
           }
@@ -2093,11 +2131,11 @@ function patchPromise(Zone3) {
         }
       }
     }
-    function scheduleResolveOrReject(promise, zone, chainPromise, onFulfilled, onRejected) {
+    function scheduleResolveOrReject(promise, zone, chainPromise, onFulfilled, onRejected, asyncContext) {
       clearRejectedNoCatch(promise);
       const promiseState = promise[symbolState];
       const delegate = promiseState ? typeof onFulfilled === "function" ? onFulfilled : forwardResolution : typeof onRejected === "function" ? onRejected : forwardRejection;
-      zone.scheduleMicroTask(source, () => {
+      api.scheduleMicroTaskInAsyncContext(zone, source, () => {
         try {
           const parentPromiseValue = promise[symbolValue];
           const isFinallyPromise = !!chainPromise && symbolFinally === chainPromise[symbolFinally];
@@ -2110,7 +2148,7 @@ function patchPromise(Zone3) {
         } catch (error) {
           resolvePromise(chainPromise, false, error);
         }
-      }, chainPromise);
+      }, chainPromise, asyncContext);
     }
     const ZONE_AWARE_PROMISE_TO_STRING = "function ZoneAwarePromise() { [native code] }";
     const noop = function() {
@@ -2279,10 +2317,11 @@ function patchPromise(Zone3) {
         }
         const chainPromise = new C(noop);
         const zone = Zone4.current;
+        const asyncContext = api.captureAsyncContext ? api.captureAsyncContext() : null;
         if (this[symbolState] == UNRESOLVED) {
-          this[symbolValue].push(zone, chainPromise, onFulfilled, onRejected);
+          this[symbolValue].push(zone, chainPromise, onFulfilled, onRejected, asyncContext);
         } else {
-          scheduleResolveOrReject(this, zone, chainPromise, onFulfilled, onRejected);
+          scheduleResolveOrReject(this, zone, chainPromise, onFulfilled, onRejected, asyncContext);
         }
         return chainPromise;
       }
@@ -2298,10 +2337,11 @@ function patchPromise(Zone3) {
         const chainPromise = new C(noop);
         chainPromise[symbolFinally] = symbolFinally;
         const zone = Zone4.current;
+        const asyncContext = api.captureAsyncContext ? api.captureAsyncContext() : null;
         if (this[symbolState] == UNRESOLVED) {
-          this[symbolValue].push(zone, chainPromise, onFinally, onFinally);
+          this[symbolValue].push(zone, chainPromise, onFinally, onFinally, asyncContext);
         } else {
-          scheduleResolveOrReject(this, zone, chainPromise, onFinally, onFinally);
+          scheduleResolveOrReject(this, zone, chainPromise, onFinally, onFinally, asyncContext);
         }
         return chainPromise;
       }
@@ -2482,5 +2522,5 @@ patchBrowser(Zone2);
 
 // angular:polyfills:angular:polyfills
 (globalThis.$localize ??= {}).locale = "en";
-//# debugId=665efb6a-3b23-53dd-9aa5-f25abd98ba30
+//# debugId=3a151d17-a515-5243-9ec3-9740becc8e65
 //# sourceMappingURL=polyfills.js.map
